@@ -1,6 +1,5 @@
 .opening-scene {
   background:
-    radial-gradient(ellipse at 73% 46%, rgba(36, 111, 133, .22), transparent 37%),
     radial-gradient(ellipse at 15% 80%, rgba(26, 66, 91, .15), transparent 39%),
     linear-gradient(114deg, #061523 0%, #081b2b 53%, #081b2a 100%);
 }
@@ -17,45 +16,12 @@
 }
 
 .scene-grid { z-index: 0; opacity: .62; }
-.opening-copy { width: min(48%, 650px); }
-.opening-copy h1 { max-width: 660px; font-size: clamp(58px, 7.1vw, 100px); letter-spacing: -.075em; }
+.opening-copy { width: min(72%, 850px); }
+.opening-copy h1 { max-width: 900px; font-size: clamp(58px, 7.1vw, 100px); letter-spacing: -.075em; }
 .opening-lede { max-width: 445px; }
-
-.forza-world {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  right: 1.5%;
-  width: min(54vw, 760px);
-  height: min(88vw, 810px);
-  max-height: 94%;
-  transform: translateY(-48%);
-  perspective: 1200px;
-  filter: drop-shadow(0 32px 70px rgba(0, 0, 0, .34));
-}
-
-.forza-world::before {
-  content: "";
-  position: absolute;
-  inset: 15%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(83, 179, 188, .21), rgba(24, 80, 103, .09) 43%, transparent 72%);
-  filter: blur(34px);
-  pointer-events: none;
-}
-
-.forza-world-canvas { position: relative; display: block; width: 100%; height: 100%; outline: none; }
 .opening-copy { z-index: 3; }
 .opening-copy h1 em { color: #d1f36a; text-shadow: 0 0 34px rgba(209, 243, 106, .13); }
 .capability-card { animation: none; }
-
-.world-fallback { position: absolute; inset: 12%; display: grid; place-items: center; border: 1px solid rgba(141, 213, 220, .34); border-radius: 50%; background: radial-gradient(circle at 38% 34%, rgba(116, 203, 203, .36), rgba(12, 42, 59, .75) 48%, rgba(6, 19, 31, .18) 72%); box-shadow: inset 0 0 54px rgba(130, 216, 220, .11), 0 0 65px rgba(62, 148, 174, .15); }
-.world-fallback i { position: absolute; inset: -6%; border: 1px solid rgba(155, 213, 220, .29); border-radius: 50%; transform: rotateX(68deg) rotateZ(24deg); }
-.world-fallback i:nth-child(2) { inset: 2%; transform: rotateY(65deg) rotateZ(-28deg); border-color: rgba(209, 243, 106, .35); }
-.world-fallback i:nth-child(3) { inset: 10%; transform: rotateX(25deg) rotateY(61deg); }
-.world-fallback b { color: #d1f36a; font: 600 clamp(44px, 8vw, 100px) Manrope, sans-serif; text-shadow: 0 0 38px rgba(209, 243, 106, .3); }
-.webgl-ready .world-fallback { opacity: 0; transition: opacity .5s ease; }
-.is-fallback .world-fallback { opacity: 1; }
 
 .capability-card { --tilt-x: 0deg; --tilt-y: 0deg; transform: perspective(1100px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)); transform-style: preserve-3d; }
 .capability-card:hover { transform: perspective(1100px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(-5px); }
@@ -197,9 +163,8 @@
 
 @media (max-width: 1000px) and (min-width: 601px) {
   .opening-scene { padding-left: 7%; padding-right: 7%; }
-  .opening-copy { width: 52%; }
+  .opening-copy { width: min(78%, 850px); }
   .opening-copy h1 { font-size: clamp(54px, 7vw, 76px); }
-  .forza-world { right: -5%; width: 57vw; opacity: .9; }
 }
 
 @media (max-width: 600px) {
@@ -208,7 +173,6 @@
   .opening-copy { width: 100%; min-width: 0; }
   .opening-copy h1 { font-size: clamp(49px, 12vw, 68px); line-height: .99; }
   .opening-lede { width: 100%; max-width: 34rem; overflow-wrap: anywhere; }
-  .forza-world { top: auto; right: 50%; bottom: 15px; width: min(92vw, 470px); height: min(92vw, 470px); max-height: none; transform: translateX(50%); opacity: .78; }
   .opening-footnote { position: relative; z-index: 3; }
   .service-explorer-link { align-items: flex-start; flex-direction: column; }
   .show-header { width: 100%; max-width: 100vw; padding: 0 16px; gap: 8px; }
@@ -221,20 +185,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forza-world, .forza-world *, .service-explorer-link, .capability-card { transition-duration: .01ms !important; }
+  .service-explorer-link, .capability-card { transition-duration: .01ms !important; }
 }
 
-/* Refined brand scale and the globe's non-WebGL map fallback. */
+/* Refined FORZA wordmark and automatic hero phrase changes. */
 .show-brand { gap: 12px; font-size: 22px; }
 .show-brand-mark { width: 43px; height: 43px; }
-.world-map-fallback { position: relative; z-index: 2; display: block; width: 80%; height: auto; overflow: visible; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .22)); }
-.fallback-land { fill: rgba(64, 151, 155, .58); stroke: rgba(139, 213, 198, .66); stroke-width: 1.15; }
-.fallback-country { stroke: #d1f36a; stroke-width: 1.35; }
-.fallback-country.canada { fill: rgba(100, 183, 158, .94); }
-.fallback-country.usa { fill: rgba(118, 181, 136, .98); }
-.fallback-country.uk { fill: #d1f36a; }
-.fallback-country.india { fill: rgba(153, 198, 121, .98); }
-.fallback-pins circle { fill: #e7f6ae; stroke: #0b2939; stroke-width: 1.2; filter: drop-shadow(0 0 3px #d1f36a); }
 .hero-headline-word { display: inline-block; white-space: nowrap; animation: hero-phrase-enter .62s cubic-bezier(.2,.75,.25,1) both; }
 @keyframes hero-phrase-enter { from { opacity: 0; transform: translateY(.22em); filter: blur(5px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
 

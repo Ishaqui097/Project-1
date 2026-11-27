@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BusinessShowcase from './BusinessShowcase.jsx';
+import WorldMapFooter from './WorldMapFooter.jsx';
 import './styles.css';
 import './service-catalog.css';
 
@@ -125,7 +126,7 @@ function Contact() {
 }
 
 function Footer() {
-  return <footer className="footer"><div className="footer-top"><a className="brand footer-brand" href="/#opening"><Mark/><span>FORZA<small>IT SERVICES & CONSULTING</small></span></a><p>Technology, moving<br/>you forward.</p><div className="footer-nav"><a href="/#who-we-are">About FORZA</a><a href="/#services">Services</a><a href="/#clients">Who we serve</a><a href="/#approach">Our approach</a><a href="/#contact">Contact</a></div><a className="back-top" href="/#opening">BACK TO TOP ↑</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} FORZA IT Services & Consulting</span><span>Built for what’s next.</span><div><a href="mailto:hello@forzatech.net">hello@forzatech.net</a><a href="/#opening">Back to website</a></div></div></footer>;
+  return <footer className="footer"><div className="footer-top"><a className="brand footer-brand" href="/#opening"><Mark/><span>FORZA<small>IT SERVICES & CONSULTING</small></span></a><p>Technology, moving<br/>you forward.</p><div className="footer-nav"><a href="/#who-we-are">About FORZA</a><a href="/#services">Services</a><a href="/#clients">Who we serve</a><a href="/#approach">Our approach</a><a href="/#contact">Contact</a></div><a className="back-top" href="/#opening">BACK TO TOP ↑</a></div><WorldMapFooter/><div className="footer-bottom"><span>© {new Date().getFullYear()} FORZA IT Services & Consulting</span><span>Built for what’s next.</span><div><a href="mailto:hello@forzatech.net">hello@forzatech.net</a><a href="/#opening">Back to website</a></div></div></footer>;
 }
 
 function ServiceDetail({ service }) {

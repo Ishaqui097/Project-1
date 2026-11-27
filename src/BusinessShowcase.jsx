@@ -1,11 +1,11 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import WorldMapFooter from './WorldMapFooter.jsx';
 import './showcase.css';
 import './forza-world.css';
 
 gsap.registerPlugin(ScrollTrigger);
-const ForzaWorld = lazy(() => import('./ForzaWorld.jsx'));
 
 const capabilities = [
   { icon:'ai', title:'AI & Agentic Automation', slug:'ai-agentic-automation', summary:'Turn repeatable work into intelligent, assisted workflows.', problem:'Manual handoffs and repetitive tasks slow teams down.', tags:['AI strategy','Agents','Automation'] },
@@ -197,7 +197,7 @@ function BusinessShowcase() {
 
     <main className="show-main">
       <section className="show-scene opening-scene" id="opening" aria-labelledby="opening-title">
-        <div className="scene-grid"/><Suspense fallback={<div className="forza-world world-loading" aria-hidden="true"/>}><ForzaWorld/></Suspense>
+        <div className="scene-grid"/>
         <div className="opening-copy"><div className="show-eyebrow"><span>01</span> A FOUNDER’S VISION <i>FORZA / OUR VISION</i></div><p className="vision-label">A PROPOSED IT SERVICES & CONSULTING BUSINESS</p><h1 id="opening-title">Engineering<br/><em><span className="hero-headline-word" key={headlinePhrases[headlineIndex]}>{headlinePhrases[headlineIndex]}</span></em></h1><p className="opening-lede">FORZA brings intelligent technology, thoughtful engineering, and practical business transformation together to help ambitious organizations move forward.</p><div className="opening-actions"><a className="show-cta" href="#who-we-are">Explore the FORZA vision <Arrow/></a><a className="show-quiet-link" href="#services">Meet the capabilities <Arrow/></a></div><div className="opening-footnote"><span className="signal-dot"/> A BUSINESS BEING BUILT WITH INTENT <span className="footnote-separator">/</span> PLANS, NOT CLAIMS</div></div>
         <a className="scene-scroll" href="#who-we-are"><span>SCROLL TO EXPLORE</span><i/></a>
       </section>
@@ -272,7 +272,7 @@ function BusinessShowcase() {
         <div className="closing-orbit" aria-hidden="true"><div/><div/><div/><span>F</span><i/></div><div className="closing-copy"><div className="show-eyebrow"><span>13</span> CONTACT FORZA</div><p className="closing-pretitle">FORZA IT SERVICES & CONSULTING</p><h2 id="closing-title">The vision is clear.<br/><em>Let’s build what’s next.</em></h2><p>A modern technology partner for businesses ready to move forward—built on practical thinking, thoughtful engineering, and trust earned one engagement at a time.</p><a className="closing-email" href="mailto:hello@forzatech.net?subject=FORZA%20IT%20services%20inquiry">hello@forzatech.net <Arrow diagonal/></a><div className="closing-mark"><BrandMark/><span>FORZA<small>TECHNOLOGY, MOVING YOU FORWARD</small></span></div><span className="closing-disclaimer">PROPOSED SERVICES AND VISION · ENGAGEMENTS SHAPED AROUND CLIENT NEEDS</span></div>
       </section>
     </main>
-    <footer className="show-footer"><div className="show-footer-top"><div className="show-footer-brand"><NavBrand/><p>Engineering intelligent technology and practical progress for ambitious organizations.</p></div><div className="show-footer-links"><span>EXPLORE FORZA</span><a href="#who-we-are">About FORZA</a><a href="#services">Services</a><a href="#industries">Industries</a><a href="#approach">Our approach</a><a href="#why-forza">Why FORZA</a></div><div className="show-footer-links"><span>BUSINESS VISION</span><a href="#business-model">Business model</a><a href="#acquisition">Client acquisition</a><a href="#roadmap">Growth roadmap</a><a href="#future-vision">Future vision</a></div><div className="show-footer-contact"><span>START A CONVERSATION</span><a href="mailto:hello@forzatech.net">hello@forzatech.net <Arrow diagonal/></a><a className="show-footer-back" href="#opening">Back to top ↑</a></div></div><div className="show-footer-bottom"><span>© {new Date().getFullYear()} FORZA IT Services & Consulting</span><span>Business vision and plans are proposed; no client claims or guarantees.</span></div></footer>
+    <footer className="show-footer"><div className="show-footer-top"><div className="show-footer-brand"><NavBrand/><p>Engineering intelligent technology and practical progress for ambitious organizations.</p></div><div className="show-footer-links"><span>EXPLORE FORZA</span><a href="#who-we-are">About FORZA</a><a href="#services">Services</a><a href="#industries">Industries</a><a href="#approach">Our approach</a><a href="#why-forza">Why FORZA</a></div><div className="show-footer-links"><span>BUSINESS VISION</span><a href="#business-model">Business model</a><a href="#acquisition">Client acquisition</a><a href="#roadmap">Growth roadmap</a><a href="#future-vision">Future vision</a></div><div className="show-footer-contact"><span>START A CONVERSATION</span><a href="mailto:hello@forzatech.net">hello@forzatech.net <Arrow diagonal/></a><a className="show-footer-back" href="#opening">Back to top ↑</a></div></div><WorldMapFooter/><div className="show-footer-bottom"><span>© {new Date().getFullYear()} FORZA IT Services & Consulting</span><span>Business vision and plans are proposed; no client claims or guarantees.</span></div></footer>
 
   </div>;
 }
