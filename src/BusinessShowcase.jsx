@@ -2,279 +2,881 @@ import React, { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import WorldMapFooter from './WorldMapFooter.jsx';
-import './showcase.css';
-import './forza-world.css';
+import {
+  coreServices,
+  consultingPillars,
+  industries,
+  whyForza,
+  techCapabilities,
+  engagementModels,
+  deliveryApproach,
+  insightsResources,
+} from './data/services.js';
+import './enterprise.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const capabilities = [
-  { icon:'ai', title:'AI & Agentic Automation', slug:'ai-agentic-automation', summary:'Turn repeatable work into intelligent, assisted workflows.', problem:'Manual handoffs and repetitive tasks slow teams down.', tags:['AI strategy','Agents','Automation'] },
-  { icon:'code', title:'Software Development', slug:'software-development', summary:'Build custom software around the way your business works.', problem:'Off-the-shelf tools cannot support a critical workflow.', tags:['Web apps','APIs','Modernization'] },
-  { icon:'web', title:'Web Development', slug:'web-development', summary:'Create fast, accessible digital experiences for customers and teams.', problem:'A dated or fragmented digital experience gets in the way.', tags:['Websites','Portals','Experience'] },
-  { icon:'qa', title:'Quality Engineering & QA Automation', slug:'quality-engineering', summary:'Make quality a built-in part of every software release.', problem:'Regression risk makes every release slower and less certain.', tags:['Test strategy','Automation','Performance'] },
-  { icon:'cloud', title:'Cloud Solutions', slug:'cloud-solutions', summary:'Design and evolve a resilient foundation for digital growth.', problem:'Infrastructure limits reliability, flexibility, or scale.', tags:['Cloud strategy','Migration','Operations'] },
-  { icon:'shield', title:'Cybersecurity', slug:'cybersecurity', summary:'Reduce risk across applications, identities, and infrastructure.', problem:'Security needs are growing faster than internal capacity.', tags:['Security posture','Identity','Resilience'] },
-  { icon:'chart', title:'Data Analytics & Business Intelligence', slug:'data-analytics-business-intelligence', summary:'Make trusted data easier to access and act on.', problem:'Important decisions rely on scattered or inconsistent data.', tags:['Data platforms','BI','Analytics'] },
-  { icon:'infra', title:'DevOps & Infrastructure', slug:'devops-infrastructure', summary:'Improve the path from code to production with automation.', problem:'Manual releases and limited visibility slow delivery.', tags:['CI/CD','Infrastructure as code','Observability'] },
-  { icon:'compass', title:'IT Consulting', slug:'it-strategy-consulting', summary:'Connect business priorities to a practical technology roadmap.', problem:'Teams need a clear direction before making the next investment.', tags:['IT strategy','Architecture','Advisory'] },
-];
-
-const clientTypes = [
-  ['01','Startups & emerging businesses','A flexible technology partner to shape an idea, build an MVP, or establish sound foundations.','EARLY MOMENTUM'],
-  ['02','Small & medium-sized businesses','Specialist capability for modernization, automation, security, and delivery without building every skill in-house.','PRACTICAL SCALE'],
-  ['03','Growing enterprises','Focused expertise to support complex programs, extend delivery teams, and modernize critical systems.','CONNECTED DELIVERY'],
-  ['04','International clients','A remote-ready consulting and engineering partner designed to collaborate across locations and time zones.','BORDERLESS COLLABORATION'],
-  ['05','Businesses modernizing technology','A clear path from legacy constraints toward secure, maintainable, and adaptable platforms.','READY FOR CHANGE'],
-];
-
-const businessModels = [
-  ['01','Project-based services','Defined outcomes, scope, milestones, and delivery windows for a specific business need.','Fixed scope · Milestones'],
-  ['02','Dedicated development teams','A focused, collaborative team that extends a client’s product or engineering capacity.','Team extension · Iterative'],
-  ['03','IT consulting','Advisory engagements that clarify options, shape architecture, and guide technology decisions.','Discovery · Roadmaps'],
-  ['04','QA & testing engagements','Targeted quality strategy, test automation, and release confidence for software teams.','Assessment · Execution'],
-  ['05','AI automation projects','Practical AI and workflow automation, from opportunity assessment through implementation.','Use cases · Integration'],
-  ['06','Support & maintenance','Ongoing care for systems after launch, with a cadence for issue response and improvement.','Retainers · Continuous'],
-];
-
-const channels = [
-  ['01','LinkedIn outreach','Share a clear point of view and start relevant professional conversations.','SOCIAL'],
-  ['02','Direct prospecting','Identify organizations whose technology priorities match FORZA’s capabilities.','TARGETED'],
-  ['03','Cold email outreach','Use thoughtful, tailored messages focused on a real business challenge.','DIRECT'],
-  ['04','Networking','Build relationships through professional communities and business events.','RELATIONSHIPS'],
-  ['05','Partnerships','Develop complementary relationships with agencies, platforms, and delivery partners.','ECOSYSTEM'],
-  ['06','Freelance & business platforms','Build early visibility and pursue suitable opportunities through trusted marketplaces.','MARKETPLACES'],
-  ['07','Website inbound leads','Use useful service content and clear calls to action to help prospects find FORZA.','INBOUND'],
-  ['08','International business development','Build a repeatable approach to reaching and serving clients across markets.','GLOBAL'],
-];
-
-const workflow = [
-  ['Discover','Align on the challenge, stakeholders, constraints, and desired business outcome.'],
-  ['Understand','Explore the current environment, users, workflows, and dependencies.'],
-  ['Plan','Agree a practical scope, priorities, architecture, measures, and delivery cadence.'],
-  ['Build','Deliver in visible increments with collaboration, security, and maintainability in view.'],
-  ['Test','Validate functionality, quality, performance, and readiness against agreed needs.'],
-  ['Deliver','Release carefully, document decisions, and prepare teams to operate the solution.'],
-  ['Support','Review outcomes, resolve issues, share knowledge, and plan improvements.'],
-];
-
-const roadmap = [
-  ['PHASE 01','Foundation & positioning','Define the business focus, service portfolio, operating principles, and company story.'],
-  ['PHASE 02','Website, brand & lead generation','Establish a credible digital presence and build initial outreach materials and channels.'],
-  ['PHASE 03','Client acquisition & first projects','Build relationships, qualify opportunities, and deliver carefully scoped initial engagements.'],
-  ['PHASE 04','Delivery team & partnerships','Grow delivery capacity and establish complementary partner relationships as demand supports.'],
-  ['PHASE 05','International scale','Expand market reach and operating capability in response to proven client needs.'],
-];
-
-const differentiators = [
-  ['01','Flexible engagement models','Projects, consulting, team extension, and ongoing support can fit different client needs.'],
-  ['02','Practical technology solutions','Start with the business problem and choose technology to match the job.'],
-  ['03','Quality-focused delivery','Build validation, automation, and reliable practices into the work.'],
-  ['04','Modern AI capabilities','Explore responsible AI and automation where they can create practical value.'],
-  ['05','Client-focused approach','Work transparently, collaborate closely, and keep outcomes visible.'],
-  ['06','Scalable services','Bring the right skills for a focused need and evolve the engagement over time.'],
-];
-
-const industries = [
-  ['01','Financial services','Secure, reliable digital services and clearer data for complex financial operations.','TRUST & RESILIENCE'],
-  ['02','Healthcare & life sciences','Connected experiences and dependable systems that support care teams and patients.','CONNECTED CARE'],
-  ['03','Manufacturing & industrial','Modernize operations, integrate production systems, and make data more useful.','SMART OPERATIONS'],
-  ['04','Retail & commerce','Improve customer journeys, commerce platforms, and the technology behind fulfillment.','CONNECTED COMMERCE'],
-  ['05','Technology & SaaS','Extend product engineering, cloud operations, quality, and platform capacity.','PRODUCT MOMENTUM'],
-  ['06','Logistics & transportation','Connect operational platforms and improve visibility across complex workflows.','OPERATIONAL FLOW'],
-];
-
-const headlinePhrases = ['what’s next.','what matters.','what works.','what’s real.'];
-
-function Arrow({ diagonal = false }) {
-  return <svg className="show-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d={diagonal ? 'M5 15 15 5M6 5h9v9' : 'M3 10h13m-5-5 5 5-5 5'}/></svg>;
+export function ArrowIcon({ diagonal = false }) {
+  return (
+    <svg className="ent-arrow" viewBox="0 0 20 20" aria-hidden="true">
+      <path d={diagonal ? 'M5 15 15 5M7 5h8v8' : 'M4 10h12m-5-5 5 5-5 5'} />
+    </svg>
+  );
 }
 
-function BrandMark() {
-  return <svg className="show-brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 30 17 8h8L15 30H7Zm11 0 10-22h6L24 30h-6Z" fill="currentColor"/><path d="M20 30h13" stroke="currentColor" strokeWidth="3"/></svg>;
+export function BrandMark() {
+  return (
+    <svg className="ent-brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M7 30 17 8h8L15 30H7Zm11 0 10-22h6L24 30h-6Z" fill="currentColor" />
+      <path d="M20 30h13" stroke="currentColor" strokeWidth="3" />
+    </svg>
+  );
 }
 
-function ServiceGlyph({ name }) {
+export function ServiceIcon({ type }) {
   const paths = {
-    ai:<><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></>,
-    code:<><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></>,
-    web:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
-    qa:<><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></>,
-    cloud:<><path d="M7 18a4 4 0 1 1 .8-7.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1 0 7Z"/><path d="M12 13v7m-3-3 3 3 3-3"/></>,
-    shield:<><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
-    chart:<><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"/></>,
-    infra:<><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/><path d="M8 7h.01M8 17h.01M12 7h5m-5 10h5"/></>,
-    compass:<><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></>,
+    ai: (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2" />
+      </>
+    ),
+    code: (
+      <>
+        <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" />
+      </>
+    ),
+    cloud: (
+      <>
+        <path d="M7 18a4 4 0 1 1 .8-7.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1 0 7Z" />
+        <path d="M12 13v7m-3-3 3 3 3-3" />
+      </>
+    ),
+    shield: (
+      <>
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+    qa: (
+      <>
+        <path d="m8 12 3 3 5-5" />
+        <circle cx="12" cy="12" r="9" />
+      </>
+    ),
+    chart: (
+      <>
+        <path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" />
+      </>
+    ),
   };
-  return <svg className="show-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.compass}</svg>;
+
+  return (
+    <svg
+      className="service-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths[type] || paths.code}
+    </svg>
+  );
 }
 
-function NavBrand() {
-  return <a className="show-brand" href="#opening" aria-label="FORZA, return to top"><BrandMark/><span>FORZA<small>IT SERVICES & CONSULTING</small></span></a>;
+export function EnterpriseHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header className="ent-header">
+      <div className="ent-container ent-header-inner">
+        <a className="ent-brand" href="/#top" onClick={closeMenu} aria-label="FORZA IT Services & Consulting Home">
+          <BrandMark />
+          <span className="ent-brand-text">
+            <strong>FORZA</strong>
+            <small>IT SERVICES &amp; CONSULTING</small>
+          </span>
+        </a>
+
+        <nav className={menuOpen ? 'ent-nav is-open' : 'ent-nav'} aria-label="Primary navigation">
+          <a href="/#services" onClick={closeMenu}>Services</a>
+          <a href="/#industries" onClick={closeMenu}>Industries</a>
+          <a href="/#why-forza" onClick={closeMenu}>Why FORZA</a>
+          <a href="/#capabilities" onClick={closeMenu}>Capabilities</a>
+          <a href="/#approach" onClick={closeMenu}>Approach</a>
+          <a href="/#insights" onClick={closeMenu}>Insights</a>
+          <a className="ent-btn ent-btn-primary ent-mobile-cta" href="/#contact" onClick={closeMenu}>
+            Discuss Your Project <ArrowIcon />
+          </a>
+        </nav>
+
+        <div className="ent-header-actions">
+          <a className="ent-btn ent-btn-primary ent-header-cta" href="/#contact">
+            Discuss Your Project <ArrowIcon />
+          </a>
+          <button
+            className="ent-menu-toggle"
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
 }
 
-function ShowcaseHeader() {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-  return <header className="show-header"><NavBrand/><button className="show-menu-toggle" type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={()=>setOpen(value=>!value)}><span/><span/></button><nav className={open?'show-top-nav nav-open':'show-top-nav'} aria-label="Main navigation"><a href="#who-we-are" onClick={close}>About FORZA</a><a href="#services" onClick={close}>Services</a><a href="#industries" onClick={close}>Industries</a><a href="#approach" onClick={close}>Our approach</a><a href="#why-forza" onClick={close}>Why FORZA</a><a className="mobile-contact-link" href="#footer-linkedin" onClick={close}>Contact FORZA <Arrow/></a></nav><a className="show-header-contact" href="#footer-linkedin">Let’s talk <Arrow/></a></header>;
-}
+export function EnterpriseFooter() {
+  return (
+    <footer className="ent-footer">
+      <div className="ent-container">
+        <div className="ent-footer-grid">
+          <div className="ent-footer-brand">
+            <a className="ent-brand" href="/#top">
+              <BrandMark />
+              <span className="ent-brand-text">
+                <strong>FORZA</strong>
+                <small>IT SERVICES &amp; CONSULTING</small>
+              </span>
+            </a>
+            <p>
+              Modern IT consulting and engineering partner helping ambitious organizations build, modernize, and scale across the USA, UK, Canada, and India.
+            </p>
+          </div>
 
-function SectionHeading({ number, eyebrow, title, accent, note, titleId }) {
-  return <div className="show-section-heading"><div><div className="show-eyebrow"><span>{number}</span>{eyebrow}</div><h2 id={titleId}>{title}<br/><em>{accent}</em></h2></div>{note && <p className="section-note">{note}</p>}</div>;
+          <div className="ent-footer-col">
+            <h4>Core Services</h4>
+            <ul>
+              {coreServices.map((service) => (
+                <li key={service.slug}>
+                  <a href={`/services/${service.slug}`}>{service.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="ent-footer-col">
+            <h4>Company</h4>
+            <ul>
+              <li><a href="/#positioning">IT Consulting</a></li>
+              <li><a href="/#industries">Industries We Serve</a></li>
+              <li><a href="/#why-forza">Why Choose FORZA</a></li>
+              <li><a href="/#engagement-models">Engagement Models</a></li>
+              <li><a href="/#approach">Delivery Approach</a></li>
+              <li><a href="/#insights">Insights &amp; Resources</a></li>
+            </ul>
+          </div>
+
+          <div className="ent-footer-col">
+            <h4>Connect</h4>
+            <ul>
+              <li><a href="mailto:hello@forzatech.net">hello@forzatech.net</a></li>
+              <li><a href="/#contact">Discuss Your Project</a></li>
+              <li><a href="/services">Service Architecture</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <WorldMapFooter />
+
+        <div className="ent-footer-bottom">
+          <span>© {new Date().getFullYear()} FORZA IT Services &amp; Consulting. All rights reserved.</span>
+          <span>Serving clients across the USA, UK, Canada &amp; India</span>
+        </div>
+      </div>
+    </footer>
+  );
 }
 
 function BusinessShowcase() {
-  const [workflowStep, setWorkflowStep] = useState(0);
-  const [headlineIndex, setHeadlineIndex] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
+  const [formState, setFormState] = useState({
+    name: '',
+    email: '',
+    company: '',
+    region: 'United States',
+    service: 'AI & Intelligent Automation',
+    message: '',
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let timer;
-    const rotate = () => {
-      window.clearInterval(timer);
-      if (!document.hidden) timer = window.setInterval(() => setHeadlineIndex(index => (index + 1) % headlinePhrases.length), 5200);
-    };
-    document.addEventListener('visibilitychange', rotate);
-    rotate();
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', rotate);
-    };
-  }, []);
-
-  useEffect(() => {
-    const root = document.querySelector('.business-showcase');
+    const root = document.querySelector('.ent-site');
     if (!root) return undefined;
+
     const motion = gsap.matchMedia();
     motion.add('(prefers-reduced-motion: no-preference)', () => {
-      const targets = root.querySelectorAll('.show-section-heading, .story-grid, .story-signature, .capability-card, .technology-layout, .industry-card, .client-layout, .model-intro, .model-card, .acquisition-map, .delivery-visual, .roadmap-phase, .why-layout, .future-copy, .closing-copy');
-      targets.forEach((target, index) => {
-        gsap.fromTo(target, { autoAlpha: 0, y: 24 }, {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.75,
-          ease: 'power2.out',
-          delay: target.classList.contains('capability-card') ? (index % 4) * 0.045 : 0,
-          scrollTrigger: { trigger: target, start: 'top 88%', once: true },
-          onComplete: () => gsap.set(target, { clearProps: 'transform' }),
-        });
+      const revealEls = root.querySelectorAll('.ent-reveal');
+      revealEls.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { autoAlpha: 0, y: 20 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.65,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            onComplete: () => gsap.set(el, { clearProps: 'transform' }),
+          }
+        );
       });
-      const cards = root.querySelectorAll('.capability-card');
-      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      const tiltHandlers = [];
-      if (finePointer) cards.forEach(card => {
-        const move = event => {
-          const bounds = card.getBoundingClientRect();
-          const x = (event.clientX - bounds.left) / bounds.width;
-          const y = (event.clientY - bounds.top) / bounds.height;
-          card.style.setProperty('--tilt-x', `${(x - 0.5) * 4.2}deg`);
-          card.style.setProperty('--tilt-y', `${(0.5 - y) * 4.2}deg`);
-          card.style.setProperty('--light-x', `${x * 100}%`);
-          card.style.setProperty('--light-y', `${y * 100}%`);
-        };
-        const leave = () => {
-          card.style.setProperty('--tilt-x', '0deg');
-          card.style.setProperty('--tilt-y', '0deg');
-        };
-        card.addEventListener('pointermove', move, { passive: true });
-        card.addEventListener('pointerleave', leave, { passive: true });
-        tiltHandlers.push(() => {
-          card.removeEventListener('pointermove', move);
-          card.removeEventListener('pointerleave', leave);
-        });
-      });
+
       return () => {
-        ScrollTrigger.getAll().forEach(trigger => {
+        ScrollTrigger.getAll().forEach((trigger) => {
           if (root.contains(trigger.trigger)) trigger.kill();
         });
-        tiltHandlers.forEach(cleanup => cleanup());
       };
     });
+
     return () => motion.revert();
   }, []);
 
-  return <div className="business-showcase">
-    <ShowcaseHeader/>
+  function handleFieldChange(event) {
+    const { name, value } = event.target;
+    setFormState((prev) => ({ ...prev, [name]: value }));
+  }
 
-    <main className="show-main">
-      <section className="show-scene opening-scene" id="opening" aria-labelledby="opening-title">
-        <div className="scene-grid"/>
-        <div className="opening-copy"><div className="show-eyebrow"><span>01</span> A FOUNDER’S VISION <i>FORZA / OUR VISION</i></div><p className="vision-label">A PROPOSED IT SERVICES & CONSULTING BUSINESS</p><h1 id="opening-title">Engineering<br/><em><span className="hero-headline-word" key={headlinePhrases[headlineIndex]}>{headlinePhrases[headlineIndex]}</span></em></h1><p className="opening-lede">FORZA brings intelligent technology, thoughtful engineering, and practical business transformation together to help ambitious organizations move forward.</p><div className="opening-actions"><a className="show-cta" href="#who-we-are">Explore the FORZA vision <Arrow/></a><a className="show-quiet-link" href="#services">Meet the capabilities <Arrow/></a></div><div className="opening-footnote"><span className="signal-dot"/> A BUSINESS BEING BUILT WITH INTENT <span className="footnote-separator">/</span> PLANS, NOT CLAIMS</div></div>
-        <a className="scene-scroll" href="#who-we-are"><span>SCROLL TO EXPLORE</span><i/></a>
-      </section>
+  async function handleFormSubmit(event) {
+    event.preventDefault();
+    setSubmitting(true);
+    setSubmitError('');
 
-      <section className="show-scene story-scene" id="who-we-are" aria-labelledby="story-title">
-        <SectionHeading number="02" eyebrow="WHO WE ARE" title="A technology partner" accent="built around progress." note="FORZA is a modern, flexible IT services and consulting company in formation. The vision is to help organizations solve meaningful business challenges with thoughtful technology." titleId="story-title"/>
-        <div className="story-grid"><article className="founder-note"><span className="card-index">THE STARTING POINT / 01</span><div className="founder-mark"><BrandMark/></div><h3>Make capable technology<br/>feel within reach.</h3><p>Businesses deserve technology that fits their goals, teams, and stage of growth. FORZA is being shaped to connect sound advice with hands-on engineering and quality-focused delivery.</p><div className="note-rule"/><span className="proposed-label"><i/> FOUNDING PREMISE</span></article><div className="principle-stack"><article><span>01</span><div><h3>Business first</h3><p>Start with the outcome and the people behind the problem.</p></div><b>01</b></article><article><span>02</span><div><h3>Built to fit</h3><p>Shape the team, scope, and technology to the client’s context.</p></div><b>02</b></article><article><span>03</span><div><h3>Quality from day one</h3><p>Build reliability, security, and maintainability into the work.</p></div><b>03</b></article><article><span>04</span><div><h3>Designed to evolve</h3><p>Leave clients with a foundation they can continue to grow.</p></div><b>04</b></article></div></div>
-        <div className="story-signature"><span>THE FORZA IDEA</span><p>Clarity in the complex. Momentum in the meaningful.</p><a href="#services" aria-label="Continue to services"><Arrow/></a></div>
-      </section>
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
 
-      <section className="show-scene capability-scene" id="services" aria-labelledby="services-title">
-        <SectionHeading number="03" eyebrow="THE SERVICE PORTFOLIO" title="One partner." accent="Connected capability." note="These are the planned core offers. Each card opens a deeper service page with scope, delivery approach, and example outcomes." titleId="services-title"/>
-        <div className="capability-grid">{capabilities.map((item,index)=><a className="capability-card" href={`/services/${item.slug}`} key={item.slug} style={{'--card-index':index}}><div className="capability-card-top"><span className="capability-index">0{index+1}</span><div className={`capability-art art-${item.icon}`}><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-core"><ServiceGlyph name={item.icon}/></div><i/></div><span className="capability-open"><Arrow diagonal/></span></div><h3>{item.title}</h3><p className="capability-summary">{item.summary}</p><div className="solves-label">CAN HELP WHEN</div><p className="capability-problem">{item.problem}</p><div className="capability-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div><div className="capability-link">EXPLORE SERVICE <Arrow/></div></a>)}</div>
-        <a className="service-explorer-link" href="/services"><span>EXPLORE THE FULL CAPABILITY LANDSCAPE</span><span>Browse every FORZA service <Arrow/></span></a>
-        <div className="planned-note"><span className="signal-dot"/> PLANNED SERVICE PORTFOLIO <i/> SERVICE DETAILS OPEN AS INDIVIDUAL PAGES</div>
-      </section>
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          access_key: 'bd67e41e-b463-4abd-90a3-bf3f7c387364',
+          subject: `FORZA Consultation Request: ${formState.service} (${formState.name})`,
+          from_name: 'FORZA Website Consultation Form',
+          name: formState.name,
+          email: formState.email,
+          company: formState.company || 'Not provided',
+          region: formState.region,
+          service: formState.service,
+          message: formState.message,
+        }),
+      });
 
-      <section className="show-scene technology-scene" id="technology" aria-labelledby="technology-title">
-        <SectionHeading number="04" eyebrow="TECHNOLOGY & INNOVATION" title="Technology with" accent="business intent." note="We connect emerging tools with engineering fundamentals, starting with the outcome a business needs to create." titleId="technology-title"/>
-        <div className="technology-layout"><div className="technology-visual" role="img" aria-label="A connected technology system linking AI, cloud, data, quality, and security"><div className="technology-grid"/><div className="technology-orbit tech-orbit-one"/><div className="technology-orbit tech-orbit-two"/><div className="technology-orbit tech-orbit-three"/><div className="technology-core"><BrandMark/><span>CONNECTED<br/>TECHNOLOGY</span></div><div className="technology-node tech-node-ai"><i/>AI & AGENTS</div><div className="technology-node tech-node-cloud"><i/>CLOUD</div><div className="technology-node tech-node-data"><i/>DATA</div><div className="technology-node tech-node-quality"><i/>QUALITY</div><div className="technology-node tech-node-security"><i/>SECURITY</div><div className="technology-visual-caption">ENGINEERED AROUND THE BUSINESS</div></div><div className="technology-copy"><span className="technology-overline">THE FORZA SYSTEM</span><h3>One clear direction.<br/><em>Connected disciplines.</em></h3><p>AI, software, data, cloud, security, and quality work best when teams consider them together. FORZA is being designed to bring those capabilities into one practical, coordinated engagement.</p><div className="technology-pillars"><div><span>01</span><b>Choose technology for a reason</b></div><div><span>02</span><b>Build with security and quality in mind</b></div><div><span>03</span><b>Leave room for what comes next</b></div></div><a className="technology-link" href="/services">Explore all capabilities <Arrow/></a></div></div>
-      </section>
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Unable to send your request right now.');
+      }
 
-      <section className="show-scene industries-scene" id="industries" aria-labelledby="industries-title">
-        <SectionHeading number="05" eyebrow="INDUSTRIES WE PLAN TO SERVE" title="Built around your" accent="operating world." note="Industry expertise starts by listening to the people, systems, and constraints that make each environment distinct." titleId="industries-title"/>
-        <div className="industries-intro"><p>Our planned focus spans sectors where thoughtful engineering, dependable operations, and useful data can help organizations move forward.</p><span>PLANNED AREAS OF FOCUS <i/></span></div>
-        <div className="industries-grid">{industries.map(([n,title,desc,tag])=><a className="industry-card" href="#contact" key={n}><div className="industry-card-top"><span>{n}</span><i><Arrow diagonal/></i></div><div className="industry-card-orbit" aria-hidden="true"><b/></div><h3>{title}</h3><p>{desc}</p><span className="industry-card-tag">{tag}</span></a>)}</div>
-      </section>
+      setSubmitted(true);
+    } catch (error) {
+      const isTimeout = error instanceof DOMException && error.name === 'AbortError';
+      setSubmitError(
+        isTimeout
+          ? 'The request took too long to complete. Please click "Send via Email App" below to send your enquiry directly.'
+          : error instanceof Error && error.message
+          ? error.message
+          : 'Unable to send your request right now. Please use "Send via Email App" below.'
+      );
+    } finally {
+      window.clearTimeout(timeoutId);
+      setSubmitting(false);
+    }
+  }
 
-      <section className="show-scene client-scene" id="clients" aria-labelledby="clients-title">
-        <SectionHeading number="06" eyebrow="WHO WE PLAN TO SERVE" title="Built for ambitious" accent="businesses at every stage." note="The intended client profile spans organizations that need trusted technology direction and the capacity to act on it." titleId="clients-title"/>
-        <div className="client-layout"><div className="client-orbit" aria-label="FORZA client segments"><div className="client-orbit-ring ring-outer"/><div className="client-orbit-ring ring-inner"/><div className="client-orbit-core"><BrandMark/><span>CLIENT<br/>OUTCOMES</span></div>{clientTypes.map(([n,title],i)=><div className={`client-orbit-label client-point-${i+1}`} key={n}><span>{n}</span>{title}</div>)}</div><div className="client-list">{clientTypes.map(([n,title,desc,tag])=><article key={n}><span className="client-number">{n}</span><div><h3>{title}</h3><p>{desc}</p></div><span className="client-tag">{tag}</span></article>)}</div></div>
-        <div className="section-footline"><span>FOCUS: ORGANIZATIONS READY TO MOVE FROM COMPLEXITY TO CLARITY</span><a href="#business-model">How the business works <Arrow/></a></div>
-      </section>
+  const mailtoHref = `mailto:syedishaqui097@gmail.com?subject=${encodeURIComponent(
+    `FORZA Consultation Request: ${formState.service}`
+  )}&body=${encodeURIComponent(
+    `Name: ${formState.name}\nWork Email: ${formState.email}\nCompany: ${formState.company || 'Not provided'}\nRegion: ${formState.region}\nService: ${formState.service}\n\nProject Brief:\n${formState.message}`
+  )}`;
 
-      <section className="show-scene model-scene" id="business-model" aria-labelledby="model-title">
-        <SectionHeading number="07" eyebrow="HOW THE BUSINESS CAN WORK" title="Value created." accent="Revenue earned." note="A proposed mix of focused engagements and longer-term relationships—matched to the value a client needs." titleId="model-title"/>
-        <div className="model-intro"><div className="model-stamp"><span>PROPOSED</span><b>BUSINESS<br/>MODEL</b><i>FORZA / 2026+</i></div><div><p className="model-lede">Build trust through useful work. Earn through outcomes clients can understand.</p><p>Engagements can begin with a defined need, expand into ongoing delivery, or start with advisory and discovery. The right model is agreed around scope, risk, and client priorities.</p></div></div>
-        <div className="model-grid">{businessModels.map(([n,title,desc,terms])=><article className="model-card" key={n}><span className="model-number">{n}</span><div className="model-card-icon"><i/><i/><i/></div><h3>{title}</h3><p>{desc}</p><span className="model-terms">{terms}</span></article>)}</div>
-        <div className="model-footer"><span>NO PRICING OR REVENUE CLAIMS</span><span>Each engagement would be scoped and agreed with the client.</span></div>
-      </section>
+  const currentDelivery = deliveryApproach[activeStep];
 
-      <section className="show-scene acquisition-scene" id="acquisition" aria-labelledby="acquisition-title">
-        <SectionHeading number="08" eyebrow="CLIENT ACQUISITION STRATEGY" title="Earn attention." accent="Build trust." note="A balanced, proposed go-to-market system: direct conversations, trusted relationships, and useful digital presence." titleId="acquisition-title"/>
-        <div className="acquisition-map"><div className="acquisition-center"><div className="acq-center-halo"/><BrandMark/><strong>FORZA</strong><span>TRUSTED<br/>RELATIONSHIPS</span></div><div className="acq-connector connector-h"/><div className="acq-connector connector-v"/><div className="channel-grid">{channels.map(([n,title,desc,tag])=><article className="channel-card" key={n}><span className="channel-number">{n}</span><span className="channel-tag">{tag}</span><h3>{title}</h3><p>{desc}</p><i className="channel-indicator"/></article>)}</div></div>
-        <div className="acquisition-sequence"><span>DISCOVER</span><b>→</b><span>START A CONVERSATION</span><b>→</b><span>UNDERSTAND THE NEED</span><b>→</b><span>PROPOSE A FIT</span><b>→</b><span>DELIVER & EARN TRUST</span></div>
-        <div className="planned-note"><span className="signal-dot"/> PROPOSED CHANNELS — PRIORITIES CAN EVOLVE WITH MARKET FEEDBACK</div>
-      </section>
+  return (
+    <div className="ent-site" id="top">
+      <EnterpriseHeader />
 
-      <section className="show-scene delivery-scene" id="approach" aria-labelledby="delivery-title">
-        <SectionHeading number="09" eyebrow="OUR APPROACH" title="A clear path from" accent="challenge to change." note="Select a step to see what the client and FORZA team would focus on together. The process is collaborative and adapts to the engagement." titleId="delivery-title"/>
-        <div className="delivery-visual"><div className="delivery-track"><div className="track-line"><span style={{'--progress':`${(workflowStep/(workflow.length-1))*100}%`}}/></div>{workflow.map(([label],index)=><button className={index===workflowStep?'workflow-step selected':index<workflowStep?'workflow-step complete':'workflow-step'} key={label} onClick={()=>setWorkflowStep(index)} aria-pressed={index===workflowStep}><span className="workflow-dot">{index<workflowStep?'✓':String(index+1).padStart(2,'0')}</span><b>{label}</b></button>)}</div><div className="workflow-detail"><div className="workflow-detail-index">0{workflowStep+1} <span>/ 07</span></div><div><span className="workflow-detail-label">THE FOCUS</span><h3>{workflow[workflowStep][0]}</h3><p>{workflow[workflowStep][1]}</p></div><div className="workflow-controls"><button onClick={()=>setWorkflowStep(Math.max(0,workflowStep-1))} disabled={workflowStep===0} aria-label="Previous delivery step"><Arrow diagonal/></button><button onClick={()=>setWorkflowStep(Math.min(workflow.length-1,workflowStep+1))} disabled={workflowStep===workflow.length-1} aria-label="Next delivery step"><Arrow/></button></div></div></div>
-        <div className="delivery-principles"><span>VISIBLE PROGRESS</span><span>SHARED DECISIONS</span><span>QUALITY THROUGHOUT</span><span>KNOWLEDGE TRANSFER</span></div>
-      </section>
+      <main>
+        {/* 2. Hero Section */}
+        <section className="ent-hero" aria-labelledby="hero-title">
+          <div className="ent-hero-grid-bg" aria-hidden="true" />
+          <div className="ent-container ent-hero-layout">
+            <div className="ent-hero-copy">
+              <div className="ent-eyebrow ent-eyebrow-dark">
+                <span className="ent-eyebrow-dot" />
+                International IT Services &amp; Consulting
+              </div>
+              <h1 id="hero-title">
+                Engineering Intelligent Solutions.
+                <span>Accelerating Business Growth.</span>
+              </h1>
+              <p className="ent-hero-lede">
+                FORZA helps businesses build, modernize, and scale through intelligent automation, software engineering, cloud solutions, cybersecurity, and quality-driven technology services.
+              </p>
+              <div className="ent-hero-actions">
+                <a className="ent-btn ent-btn-primary" href="#contact">
+                  Discuss Your Project <ArrowIcon />
+                </a>
+                <a className="ent-btn ent-btn-secondary" href="#services">
+                  Explore Our Services <ArrowIcon />
+                </a>
+              </div>
+              <div className="ent-hero-markets">
+                <strong>Global Delivery Focus:</strong>
+                <span>United States</span>
+                <span>·</span>
+                <span>United Kingdom</span>
+                <span>·</span>
+                <span>Canada</span>
+                <span>·</span>
+                <span>India</span>
+              </div>
+            </div>
 
-      <section className="show-scene roadmap-scene" id="roadmap" aria-labelledby="roadmap-title">
-        <SectionHeading number="10" eyebrow="A REALISTIC GROWTH ROADMAP" title="Build the foundations." accent="Then earn the scale." note="These are proposed phases, not dated commitments. Progress should follow learning, client demand, and delivery capacity." titleId="roadmap-title"/>
-        <div className="roadmap-topline"><span className="roadmap-status"><i/> PLANNED SEQUENCE</span><span>CAPACITY FOLLOWS PROVEN DEMAND</span></div><div className="roadmap-grid">{roadmap.map(([phase,title,desc],index)=><article className={`roadmap-phase ${index===0?'phase-current':''}`} key={phase}><div className="roadmap-marker"><span>{String(index+1).padStart(2,'0')}</span><i/></div><div className="roadmap-content"><span className="roadmap-phase-label">{phase} / PLANNED</span><h3>{title}</h3><p>{desc}</p><span className="phase-state">{index===0?'FOUNDATION':'FUTURE PHASE'}</span></div></article>)}</div>
-        <div className="roadmap-caveat"><span>IMPORTANT</span><p>No client counts, revenue targets, or guaranteed dates are assumed. Each phase advances when its foundations are ready.</p></div>
-      </section>
+            <div className="ent-hero-visual" aria-label="FORZA Enterprise Architecture Overview">
+              <div className="ent-arch-card">
+                <div className="ent-arch-header">
+                  <span>FORZA Delivery Architecture</span>
+                  <span className="ent-arch-badge">Consulting-Led</span>
+                </div>
 
-      <section className="show-scene why-scene" id="why-forza" aria-labelledby="why-title">
-        <SectionHeading number="11" eyebrow="WHY FORZA" title="A partner designed" accent="to move with you." note="The FORZA position we intend to earn: capable, responsive, and grounded in the client’s business reality." titleId="why-title"/>
-        <div className="why-layout"><div className="why-visual"><div className="why-orbit orbit-outer"/><div className="why-orbit orbit-mid"/><div className="why-orbit orbit-inner"/><div className="why-core"><BrandMark/><span>FORZA<br/><small>BY DESIGN</small></span></div><i className="why-beacon beacon-a"/><i className="why-beacon beacon-b"/><i className="why-beacon beacon-c"/></div><div className="why-grid">{differentiators.map(([n,title,desc])=><article key={n}><span>{n}</span><div><h3>{title}</h3><p>{desc}</p></div><b>↗</b></article>)}</div></div>
-        <div className="positioning-strip"><span>FLEXIBLE</span><i/><span>PRACTICAL</span><i/><span>QUALITY-LED</span><i/><span>CLIENT-FOCUSED</span><i/><span>SCALABLE</span></div>
-      </section>
+                <div className="ent-arch-layer">
+                  <div className="ent-arch-layer-label">Overarching Capability</div>
+                  <h3>IT Strategy &amp; Technology Consulting</h3>
+                  <p>Architecture alignment, modernization roadmaps, and technical governance across every engagement.</p>
+                </div>
 
-      <section className="show-scene future-scene" id="future-vision" aria-labelledby="future-title">
-        <div className="future-backdrop" aria-hidden="true"><div className="future-globe"><i/><i/><i/><b/></div><div className="future-grid"/></div><div className="future-copy"><div className="show-eyebrow"><span>12</span> THE LONG VIEW</div><p className="future-overline">A VISION TO GROW INTO</p><h2 id="future-title">Trusted technology.<br/><em>Meaningful progress.</em><br/>Across borders.</h2><p>Our long-term vision is to build a trusted IT services and consulting company that helps organizations internationally use technology with confidence, purpose, and imagination.</p><p className="future-grounding">We’ll earn that future through consistent delivery, lasting relationships, and the discipline to grow at a pace we can support.</p><a href="#contact" className="show-cta">Bring the vision closer <Arrow/></a></div><div className="future-coordinates"><span>VISION / INTERNATIONAL</span><span>GROWTH / EARNED OVER TIME</span><span>IMPACT / BUILT TO LAST</span></div>
-      </section>
+                <div className="ent-arch-pillars">
+                  {coreServices.map((service) => (
+                    <div className="ent-arch-pillar" key={service.slug}>
+                      <i aria-hidden="true" />
+                      <span>{service.shortName}</span>
+                    </div>
+                  ))}
+                </div>
 
-      <section className="show-scene closing-scene" id="contact" aria-labelledby="closing-title">
-        <div className="closing-orbit" aria-hidden="true"><div/><div/><div/><span>F</span><i/></div><div className="closing-copy"><div className="show-eyebrow"><span>13</span> CONTACT FORZA</div><p className="closing-pretitle">FORZA IT SERVICES & CONSULTING</p><h2 id="closing-title">The vision is clear.<br/><em>Let’s build what’s next.</em></h2><p>A modern technology partner for businesses ready to move forward—built on practical thinking, thoughtful engineering, and trust earned one engagement at a time.</p><a className="closing-email" href="mailto:hello@forzatech.net?subject=FORZA%20IT%20services%20inquiry">hello@forzatech.net <Arrow diagonal/></a><div className="closing-mark"><BrandMark/><span>FORZA<small>TECHNOLOGY, MOVING YOU FORWARD</small></span></div><span className="closing-disclaimer">PROPOSED SERVICES AND VISION · ENGAGEMENTS SHAPED AROUND CLIENT NEEDS</span></div>
-      </section>
-    </main>
-    <footer className="show-footer"><div className="show-footer-top"><div className="show-footer-brand"><NavBrand/><p>Engineering intelligent technology and practical progress for ambitious organizations.</p></div><div className="show-footer-links"><span>EXPLORE FORZA</span><a href="#who-we-are">About FORZA</a><a href="#services">Services</a><a href="#industries">Industries</a><a href="#approach">Our approach</a><a href="#why-forza">Why FORZA</a></div><div className="show-footer-links"><span>BUSINESS VISION</span><a href="#business-model">Business model</a><a href="#acquisition">Client acquisition</a><a href="#roadmap">Growth roadmap</a><a href="#future-vision">Future vision</a></div><div className="show-footer-contact"><span>START A CONVERSATION</span><a href="mailto:hello@forzatech.net">hello@forzatech.net <Arrow diagonal/></a><a className="show-footer-back" href="#opening">Back to top ↑</a></div><div className="show-footer-social" id="footer-linkedin"><span>CONNECT</span><span className="linkedin-mark" role="img" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.1a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3.5 10h3.4v10H3.5zm5.5 0h3.3v1.4h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.2 2.2 4.2 5V20h-3.5v-4.8c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V20H9z"/></svg></span></div></div><WorldMapFooter/><div className="show-footer-bottom"><span>© {new Date().getFullYear()} FORZA IT Services & Consulting</span><span>Business vision and plans are proposed; no client claims or guarantees.</span></div></footer>
+                <div className="ent-arch-footer">
+                  <span>Execution Standard</span>
+                  <span>Security · Quality · Scalability</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-  </div>;
+        {/* 3. Company Positioning (Overarching IT Consulting) */}
+        <section className="ent-section ent-section-white" id="positioning" aria-labelledby="positioning-title">
+          <div className="ent-container ent-positioning-grid ent-reveal">
+            <div className="ent-positioning-copy">
+              <div className="ent-eyebrow">
+                <span className="ent-eyebrow-dot" />
+                Company Positioning
+              </div>
+              <h2 id="positioning-title">
+                Strategic IT consulting unified with hands-on engineering execution.
+              </h2>
+              <p className="ent-positioning-lead">
+                FORZA is a modern IT services and consulting partner built for startups, SaaS companies, SMBs, and growing enterprises seeking dependable external engineering.
+              </p>
+              <p>
+                Rather than treating IT consulting as an isolated advisory silo, we embed strategic architecture and business alignment directly into all six of our core engineering practices—ensuring every technical decision drives measurable operational value.
+              </p>
+              <a className="ent-btn ent-btn-outline-light" href="#contact">
+                Schedule a Discovery Call <ArrowIcon />
+              </a>
+            </div>
+
+            <div className="ent-consulting-box">
+              <div className="ent-consulting-box-head">
+                <h3>Overarching IT Consulting Framework</h3>
+                <span className="ent-consulting-tag">Embedded Across All Services</span>
+              </div>
+              <div className="ent-consulting-list">
+                {consultingPillars.map((pillar) => (
+                  <div className="ent-consulting-item" key={pillar.index}>
+                    <div className="ent-consulting-num">{pillar.index}</div>
+                    <div>
+                      <h4>{pillar.title}</h4>
+                      <p>{pillar.detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Six Core Services */}
+        <section className="ent-section ent-section-surface" id="services" aria-labelledby="services-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Core Service Portfolio
+                </div>
+                <h2 id="services-title">Six focused practices.<br />End-to-end accountability.</h2>
+              </div>
+              <p>
+                Each practice combines specialized engineering depth with consulting-led governance to solve critical business and technology challenges.
+              </p>
+            </div>
+
+            <div className="ent-services-grid ent-reveal">
+              {coreServices.map((service) => (
+                <a className="ent-service-card" href={`/services/${service.slug}`} key={service.slug}>
+                  <div className="ent-service-top">
+                    <div className="ent-service-icon-wrap">
+                      <ServiceIcon type={service.icon} />
+                    </div>
+                    <span className="ent-service-num">{service.id}</span>
+                  </div>
+                  <h3>{service.name}</h3>
+                  <p>{service.summary}</p>
+                  <div className="ent-service-tags">
+                    {service.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <span className="ent-service-link">
+                    Explore practice <ArrowIcon diagonal />
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            <div className="ent-services-footer ent-reveal">
+              <p>
+                <strong>Need help scoping a multi-disciplinary initiative?</strong> Our consulting team helps you sequence the right capabilities.
+              </p>
+              <a className="ent-btn ent-btn-outline-light" href="/services">
+                View Service Architecture <ArrowIcon />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Industries We Serve */}
+        <section className="ent-section ent-section-dark" id="industries" aria-labelledby="industries-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-eyebrow ent-eyebrow-dark">
+                  <span className="ent-eyebrow-dot" />
+                  Industries We Serve
+                </div>
+                <h2 id="industries-title">Engineered for the realities<br />of your sector.</h2>
+              </div>
+              <p>
+                We adapt our architecture, security controls, and delivery workflows to the regulatory, operational, and customer demands of each industry.
+              </p>
+            </div>
+
+            <div className="ent-industries-grid ent-reveal">
+              {industries.map((industry) => (
+                <article className="ent-industry-card" key={industry.code}>
+                  <span className="ent-industry-code">{industry.code}</span>
+                  <h3>{industry.name}</h3>
+                  <p>{industry.summary}</p>
+                  <div className="ent-industry-focus">{industry.focus}</div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Why Choose FORZA */}
+        <section className="ent-section ent-section-white" id="why-forza" aria-labelledby="why-title">
+          <div className="ent-container ent-why-layout ent-reveal">
+            <div className="ent-why-copy">
+              <div className="ent-eyebrow">
+                <span className="ent-eyebrow-dot" />
+                Why Choose FORZA
+              </div>
+              <h2 id="why-title">Built for clarity, rigor, and long-term partnership.</h2>
+              <p>
+                Organizations choose external engineering partners for speed and capability—but stay for trust, transparency, and predictable execution. FORZA is structured around senior accountability from discovery through production.
+              </p>
+              <a className="ent-btn ent-btn-primary" href="#contact">
+                Start a Conversation <ArrowIcon />
+              </a>
+            </div>
+
+            <div className="ent-why-grid">
+              {whyForza.map((item) => (
+                <article className="ent-why-card" key={item.index}>
+                  <span>{item.index}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. Technology & Engineering Capabilities */}
+        <section className="ent-section ent-section-surface" id="capabilities" aria-labelledby="capabilities-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Technology &amp; Engineering Capabilities
+                </div>
+                <h2 id="capabilities-title">Modern stacks chosen for<br />longevity and scale.</h2>
+              </div>
+              <p>
+                We select proven technologies and cloud-native patterns that fit your team’s operational maturity and long-term roadmap.
+              </p>
+            </div>
+
+            <div className="ent-tech-grid ent-reveal">
+              {techCapabilities.map((group) => (
+                <div className="ent-tech-card" key={group.category}>
+                  <h3>{group.category}</h3>
+                  <ul className="ent-tech-list">
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Engagement Models */}
+        <section className="ent-section ent-section-navy" id="engagement-models" aria-labelledby="models-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-eyebrow ent-eyebrow-dark">
+                  <span className="ent-eyebrow-dot" />
+                  Engagement Models
+                </div>
+                <h2 id="models-title">Flexible collaboration structured<br />around your goals.</h2>
+              </div>
+              <p>
+                Whether you need a targeted advisory sprint, a fixed-scope delivery, or an embedded engineering pod, we align our model to your operating rhythm.
+              </p>
+            </div>
+
+            <div className="ent-models-grid ent-reveal">
+              {engagementModels.map((model) => (
+                <article className="ent-model-card" key={model.code}>
+                  <div className="ent-model-top">
+                    <span className="ent-model-code">{model.code}</span>
+                    <span className="ent-model-cadence">{model.cadence}</span>
+                  </div>
+                  <h3>{model.title}</h3>
+                  <p>{model.description}</p>
+                  <div className="ent-model-best">
+                    <strong>Best for:</strong> {model.bestFor}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 9. Our Delivery Approach */}
+        <section className="ent-section ent-section-surface" id="approach" aria-labelledby="approach-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Our Delivery Approach
+                </div>
+                <h2 id="approach-title">A disciplined path from<br />discovery to production.</h2>
+              </div>
+              <p>
+                Select a stage below to inspect how FORZA collaborates with your stakeholders from initial alignment through handover and ongoing optimization.
+              </p>
+            </div>
+
+            <div className="ent-approach-box ent-reveal">
+              <div className="ent-approach-track" role="tablist" aria-label="Delivery stages">
+                <div className="ent-approach-line" aria-hidden="true">
+                  <div
+                    className="ent-approach-line-fill"
+                    style={{ width: `${(activeStep / (deliveryApproach.length - 1)) * 100}%` }}
+                  />
+                </div>
+                {deliveryApproach.map((item, idx) => {
+                  const isActive = idx === activeStep;
+                  const isComplete = idx < activeStep;
+                  return (
+                    <button
+                      key={item.step}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`ent-approach-step ${isActive ? 'is-active' : ''} ${isComplete ? 'is-complete' : ''}`}
+                      onClick={() => setActiveStep(idx)}
+                    >
+                      <div className="ent-approach-dot">{isComplete ? '✓' : item.step}</div>
+                      <span>{item.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="ent-approach-detail" role="tabpanel">
+                <div className="ent-approach-index">
+                  {currentDelivery.step} <small>/ 05</small>
+                </div>
+                <div className="ent-approach-info">
+                  <h3>{currentDelivery.title}</h3>
+                  <p>{currentDelivery.summary}</p>
+                  <div className="ent-approach-deliverable">
+                    <span>Key Output:</span> {currentDelivery.deliverable}
+                  </div>
+                </div>
+                <div className="ent-approach-controls">
+                  <button
+                    type="button"
+                    aria-label="Previous delivery stage"
+                    disabled={activeStep === 0}
+                    onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
+                  >
+                    <ArrowIcon />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next delivery stage"
+                    disabled={activeStep === deliveryApproach.length - 1}
+                    onClick={() => setActiveStep((prev) => Math.min(deliveryApproach.length - 1, prev + 1))}
+                  >
+                    <ArrowIcon />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 10. Insights & Resources */}
+        <section className="ent-section ent-section-white" id="insights" aria-labelledby="insights-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Insights &amp; Resources
+                </div>
+                <h2 id="insights-title">Practical perspectives on<br />modern engineering.</h2>
+              </div>
+              <p>
+                Architecture notes and delivery frameworks from our consulting practice to help technology leaders evaluate priorities.
+              </p>
+            </div>
+
+            <div className="ent-insights-grid ent-reveal">
+              {insightsResources.map((article) => (
+                <a
+                  className="ent-insight-card"
+                  href={`/services/${article.serviceSlug}`}
+                  key={article.title}
+                >
+                  <div className="ent-insight-meta">
+                    <span>{article.category}</span>
+                    <span>{article.readTime}</span>
+                  </div>
+                  <h3>{article.title}</h3>
+                  <p>{article.summary}</p>
+                  <span className="ent-insight-cta">
+                    Explore related practice <ArrowIcon />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 11. Strong Contact / Lead Generation Section */}
+        <section className="ent-section ent-section-surface" id="contact" aria-labelledby="contact-title">
+          <div className="ent-container ent-contact-grid ent-reveal">
+            <div className="ent-contact-copy">
+              <div className="ent-eyebrow">
+                <span className="ent-eyebrow-dot" />
+                Start a Project
+              </div>
+              <h2 id="contact-title">Let’s discuss your technology priorities.</h2>
+              <p>
+                Share your goals, timeline, or technical challenge. Our consulting and engineering leads will respond with a structured perspective on how FORZA can support your team.
+              </p>
+
+              <div className="ent-contact-details">
+                <div className="ent-contact-detail-item">
+                  <strong>Direct Email</strong>
+                  <a href="mailto:hello@forzatech.net">hello@forzatech.net</a>
+                </div>
+                <div className="ent-contact-detail-item">
+                  <strong>International Markets</strong>
+                  <span>United States · United Kingdom · Canada · India</span>
+                </div>
+                <div className="ent-contact-detail-item">
+                  <strong>Typical Initial Step</strong>
+                  <span>30-minute architecture &amp; scope discovery call</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="ent-contact-card">
+              {submitted ? (
+                <div className="ent-form-success">
+                  <div className="ent-form-success-icon" aria-hidden="true">✓</div>
+                  <h3>Consultation request sent.</h3>
+                  <p>
+                    Thank you, {formState.name || 'there'}. Your project brief for <strong>{formState.service}</strong> has been submitted to our team. You can also reach us directly at{' '}
+                    <a href={`mailto:syedishaqui097@gmail.com?subject=${encodeURIComponent(`FORZA Consultation: ${formState.service}`)}`} style={{ color: '#2563eb', textDecoration: 'underline' }}>
+                      syedishaqui097@gmail.com
+                    </a>.
+                  </p>
+                  <button
+                    type="button"
+                    className="ent-btn ent-btn-outline-light"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setSubmitError('');
+                      setFormState((prev) => ({ ...prev, message: '' }));
+                    }}
+                  >
+                    Submit another enquiry
+                  </button>
+                </div>
+              ) : (
+                <form className="ent-form" onSubmit={handleFormSubmit}>
+                  <div className="ent-form-row">
+                    <div className="ent-field">
+                      <label htmlFor="contact-name">Full Name</label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="Jane Doe"
+                        value={formState.name}
+                        onChange={handleFieldChange}
+                        required
+                      />
+                    </div>
+                    <div className="ent-field">
+                      <label htmlFor="contact-email">Work Email</label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="jane@company.com"
+                        value={formState.email}
+                        onChange={handleFieldChange}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="ent-form-row">
+                    <div className="ent-field">
+                      <label htmlFor="contact-company">Company / Organization</label>
+                      <input
+                        id="contact-company"
+                        name="company"
+                        type="text"
+                        autoComplete="organization"
+                        placeholder="Company name"
+                        value={formState.company}
+                        onChange={handleFieldChange}
+                      />
+                    </div>
+                    <div className="ent-field">
+                      <label htmlFor="contact-region">Region</label>
+                      <select
+                        id="contact-region"
+                        name="region"
+                        value={formState.region}
+                        onChange={handleFieldChange}
+                      >
+                        <option value="United States">United States</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="Canada">Canada</option>
+                        <option value="India">India</option>
+                        <option value="Other International">Other International</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="ent-field">
+                    <label htmlFor="contact-service">Primary Area of Interest</label>
+                    <select
+                      id="contact-service"
+                      name="service"
+                      value={formState.service}
+                      onChange={handleFieldChange}
+                    >
+                      {coreServices.map((service) => (
+                        <option key={service.slug} value={service.name}>
+                          {service.name}
+                        </option>
+                      ))}
+                      <option value="IT Consulting & Architecture Advisory">
+                        IT Consulting &amp; Architecture Advisory
+                      </option>
+                    </select>
+                  </div>
+
+                  <div className="ent-field">
+                    <label htmlFor="contact-message">Project Brief &amp; Objectives</label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      placeholder="Tell us about your goals, current systems, or timeline..."
+                      value={formState.message}
+                      onChange={handleFieldChange}
+                      required
+                    />
+                  </div>
+
+                  {submitError && (
+                    <div className="ent-form-error" role="alert">
+                      <p style={{ margin: '0 0 10px' }}>{submitError}</p>
+                      <a className="ent-btn ent-btn-outline-light" href={mailtoHref}>
+                        Send via Email App <ArrowIcon diagonal />
+                      </a>
+                    </div>
+                  )}
+
+                  <div className="ent-form-footer">
+                    <button type="submit" className="ent-btn ent-btn-primary" disabled={submitting}>
+                      {submitting ? 'Sending Request...' : 'Request Consultation'} <ArrowIcon />
+                    </button>
+                    <span className="ent-form-note">Or email hello@forzatech.net directly</span>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* 12. Professional Footer */}
+      <EnterpriseFooter />
+    </div>
+  );
 }
 
 export default BusinessShowcase;

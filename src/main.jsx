@@ -1,176 +1,359 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
-import BusinessShowcase from './BusinessShowcase.jsx';
-import WorldMapFooter from './WorldMapFooter.jsx';
-import './styles.css';
-import './service-catalog.css';
+import BusinessShowcase, {
+  EnterpriseHeader,
+  EnterpriseFooter,
+  ArrowIcon,
+  ServiceIcon,
+} from './BusinessShowcase.jsx';
+import { coreServices, consultingPillars, findCoreService } from './data/services.js';
+import './enterprise.css';
 
-const Arrow = ({ diagonal = false }) => <svg viewBox="0 0 20 20" aria-hidden="true" className="arrow"><path d={diagonal ? 'M5 15 15 5M6 5h9v9' : 'M3 10h13m-5-5 5 5-5 5'} /></svg>;
-const Mark = () => <svg viewBox="0 0 40 40" aria-hidden="true" className="brand-mark"><path d="M7 30 17 8h8L15 30H7Zm11 0 10-22h6L24 30h-6Z" fill="currentColor"/><path d="M20 30h13" stroke="currentColor" strokeWidth="3"/></svg>;
-const Icon = ({ type }) => {
-  const paths = {
-    ai: <><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/><path d="M10.5 12h3m-1.5-1.5v3"/></>,
-    code: <><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14"/></>,
-    web: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
-    qa: <><path d="m5 12 4 4L19 6"/><path d="M20 12a8 8 0 1 1-2.34-5.66"/></>,
-    cloud: <><path d="M7 18a4 4 0 1 1 .8-7.92A6 6 0 0 1 19 11a3.5 3.5 0 0 1 0 7Z"/><path d="M12 13v7m-3-3 3 3 3-3"/></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
-    chart: <><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6"/></>,
-    infra: <><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/><path d="M8 7h.01M8 17h.01M12 7h5m-5 10h5"/></>,
-  };
-  return <svg viewBox="0 0 24 24" className="service-icon" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{paths[type]}</svg>;
-};
+function ServiceDirectory() {
+  return (
+    <div className="ent-site">
+      <EnterpriseHeader />
+      <main>
+        <section className="ent-hero" style={{ padding: '72px 0' }}>
+          <div className="ent-hero-grid-bg" aria-hidden="true" />
+          <div className="ent-container" style={{ position: 'relative', zIndex: 2 }}>
+            <a
+              href="/#services"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#94a3b8',
+                marginBottom: '24px',
+              }}
+            >
+              <span style={{ transform: 'rotate(180deg)', display: 'inline-flex' }}>
+                <ArrowIcon />
+              </span>
+              Back to Home
+            </a>
+            <div className="ent-eyebrow ent-eyebrow-dark">
+              <span className="ent-eyebrow-dot" />
+              Service Architecture
+            </div>
+            <h1
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(36px, 4.4vw, 54px)',
+                fontWeight: 700,
+                lineHeight: 1.1,
+                letterSpacing: '-0.03em',
+                margin: '16px 0 18px',
+                color: '#ffffff',
+                maxWidth: '780px',
+              }}
+            >
+              Six focused engineering practices, guided by strategic IT consulting.
+            </h1>
+            <p style={{ maxWidth: '620px', fontSize: '17px', lineHeight: 1.65, color: '#cbd5e1', margin: 0 }}>
+              FORZA organizes its capabilities into six integrated disciplines—eliminating fragmentation while embedding advisory and architecture into every delivery.
+            </p>
+          </div>
+        </section>
 
-const services = [
-  { icon:'ai', slug:'ai-agentic-automation', name:'AI & Agentic Automation', summary:'Put intelligent systems to work across your business.', intro:'We identify practical opportunities for AI, then design and integrate responsible automation that helps your people do their best work.', focus:['AI opportunity and readiness assessment','Copilots, assistants, and agent workflows','Process automation and orchestration','Responsible AI, evaluation, and governance'], stages:['Map the work','Design the experience','Build and connect','Evaluate and improve'], outcomes:['Less repetitive work','Faster, more consistent decisions','AI your teams can trust'] },
-  { icon:'code', slug:'software-development', name:'Software Development', summary:'Purpose-built software, engineered for what’s next.', intro:'We turn business needs into dependable software, from a focused first release to platforms built for sustained growth.', focus:['Product discovery and technical planning','Custom web and backend applications','Modernization and refactoring','API design and integration'], stages:['Align on outcomes','Shape the architecture','Build in increments','Operate and evolve'], outcomes:['Software matched to your workflows','Short feedback loops','A maintainable product foundation'] },
-  { icon:'web', slug:'web-development', name:'Web Development', summary:'Digital experiences that move people and performance.', intro:'We create accessible, responsive websites and web platforms that make it easier for customers and teams to get things done.', focus:['Corporate and marketing websites','Customer and partner portals','Frontend and CMS engineering','Performance, accessibility, and SEO foundations'], stages:['Understand audiences','Plan journeys and content','Design and engineer','Launch and optimize'], outcomes:['Clearer digital journeys','Fast, accessible experiences','A platform your team can manage'] },
-  { icon:'qa', slug:'quality-engineering', name:'Quality Engineering & QA Testing', summary:'Ship with confidence through quality at every stage.', intro:'Quality is built into the delivery lifecycle. We combine risk-based testing, automation, and engineering insight to make releases safer and faster.', focus:['Quality strategy and test planning','Functional, integration, and regression testing','UI and API test automation','Performance, mobile, and accessibility testing'], stages:['Assess product risk','Establish quality signals','Automate critical journeys','Measure and refine'], outcomes:['Earlier defect detection','Reliable release confidence','Less repetitive manual testing'] },
-  { icon:'cloud', slug:'cloud-solutions', name:'Cloud Solutions', summary:'Build a resilient, scalable foundation for growth.', intro:'We help you plan, build, and run cloud environments that support your applications, security requirements, and business goals.', focus:['Cloud strategy and landing zones','Cloud-native application engineering','Hybrid and multi-cloud architecture','Reliability, backup, and operations'], stages:['Assess workloads','Design the target state','Migrate and modernize','Operate with visibility'], outcomes:['Scalable, resilient platforms','Improved operational control','A cloud roadmap tied to value'] },
-  { icon:'shield', slug:'cybersecurity', name:'Cybersecurity', summary:'Protect the systems and trust your business depends on.', intro:'We help strengthen security across identity, infrastructure, applications, and day-to-day operations with controls suited to your risk profile.', focus:['Security posture and risk assessments','Application and cloud security','Identity, access, and endpoint protection','Incident readiness and remediation planning'], stages:['Understand exposure','Prioritize material risks','Implement practical controls','Monitor and strengthen'], outcomes:['Clearer security priorities','Reduced attack surface','Improved readiness and resilience'] },
-  { icon:'chart', slug:'data-analytics-business-intelligence', name:'Data Analytics & Business Intelligence', summary:'Turn complex data into clear decisions.', intro:'We organize trusted data and make it useful through analytics, reporting, and decision-ready business intelligence.', focus:['BI strategy and KPI definition','Executive dashboards and reporting','Self-service analytics enablement','Data quality and semantic models'], stages:['Clarify decisions','Connect trusted data','Model and visualize','Adopt and iterate'], outcomes:['Consistent business metrics','Faster access to insight','Analytics teams can extend'] },
-  { icon:'infra', slug:'devops-infrastructure', name:'DevOps & Infrastructure', summary:'Connect teams, tools, and delivery at scale.', intro:'We improve the path from code to production with automation, dependable infrastructure, and operating practices that fit your team.', focus:['CI/CD and release automation','Infrastructure as code','Observability and reliability engineering','Container and platform engineering'], stages:['Map delivery constraints','Automate foundations','Instrument services','Improve flow continuously'], outcomes:['More repeatable deployments','Better service visibility','Faster recovery from issues'] },
-  { icon:'code', slug:'it-strategy-consulting', name:'IT Strategy & Consulting', summary:'Turn business priorities into a clear technology direction.', intro:'Our consultants help leaders make confident technology decisions, prioritize investments, and align teams around a practical roadmap.', focus:['Technology strategy and roadmaps','Architecture and portfolio reviews','Digital transformation planning','Vendor and operating model advisory'], stages:['Listen to stakeholders','Assess the current state','Prioritize the roadmap','Guide execution and decisions'], outcomes:['Clearer investment choices','A sequenced transformation plan','Alignment across business and IT'] },
-  { icon:'infra', slug:'managed-it-services', name:'Managed IT Services & Support', summary:'Keep essential technology running smoothly and securely.', intro:'We provide flexible operational support for the systems, users, and platforms your organization relies on every day.', focus:['Service desk and user support','Endpoint and workplace operations','Monitoring and incident coordination','Service reporting and continual improvement'], stages:['Discover your environment','Agree service levels','Transition with care','Review and improve service'], outcomes:['Responsive user support','Visible service performance','More predictable operations'] },
-  { icon:'web', slug:'mobile-app-development', name:'Mobile App Development', summary:'Bring useful, intuitive experiences into people’s hands.', intro:'We design and build mobile applications that connect people to your services, products, and operations wherever work happens.', focus:['iOS and Android applications','Cross-platform development','Mobile APIs and integrations','App store readiness and lifecycle support'], stages:['Define user needs','Prototype key journeys','Build and validate','Release and learn'], outcomes:['Consistent mobile journeys','Secure integration with services','A foundation for ongoing releases'] },
-  { icon:'code', slug:'enterprise-integration', name:'Enterprise Integration', summary:'Make your applications and data work together.', intro:'We connect business systems through reliable integration patterns that reduce manual handoffs and improve data flow.', focus:['Application and platform integration','API and event-driven architecture','Middleware and iPaaS implementation','Integration monitoring and support'], stages:['Map systems and flows','Design integration patterns','Implement and test contracts','Monitor data movement'], outcomes:['Fewer manual workarounds','More dependable information flow','Integrations built to change'] },
-  { icon:'code', slug:'product-engineering', name:'Digital Product Engineering', summary:'Build and evolve digital products around real user needs.', intro:'We partner with product teams to move from discovery to delivery, bringing product thinking and engineering together.', focus:['Product discovery and validation','Roadmap and MVP definition','Full-stack product development','Product analytics and iteration'], stages:['Find the right problem','Validate the experience','Deliver a focused release','Learn from real usage'], outcomes:['Stronger product direction','Earlier customer feedback','A cadence for continuous improvement'] },
-  { icon:'web', slug:'ux-ui-design', name:'UX/UI & Experience Design', summary:'Make complex services feel clear and effortless.', intro:'We use research, interaction design, and prototyping to create digital experiences that work for the people who use them.', focus:['User research and journey mapping','Information architecture','Interaction and visual design','Design systems and usability testing'], stages:['Listen to users','Frame the journey','Prototype and test','Support build and refinement'], outcomes:['Reduced friction in key journeys','Shared design language','Decisions grounded in user evidence'] },
-  { icon:'cloud', slug:'cloud-migration-modernization', name:'Cloud Migration & Modernization', summary:'Move critical workloads forward with control and care.', intro:'We plan and execute cloud transitions around application dependencies, security, continuity, and the outcomes your organization needs.', focus:['Workload discovery and wave planning','Application refactoring and re-platforming','Data and infrastructure migration','Cutover, validation, and optimization'], stages:['Inventory and assess','Choose migration paths','Move in controlled waves','Stabilize and optimize'], outcomes:['Managed migration risk','Modernized application foundations','Improved flexibility and scale'] },
-  { icon:'chart', slug:'data-engineering-governance', name:'Data Engineering & Governance', summary:'Create dependable data foundations for every team.', intro:'We build governed pipelines and data platforms so information is easier to find, trust, protect, and use.', focus:['Data platform architecture','Batch and streaming pipelines','Catalog, lineage, and quality controls','Access models and data stewardship'], stages:['Discover sources and owners','Design the data foundation','Build governed pipelines','Monitor quality and adoption'], outcomes:['More trusted data products','Clearer ownership and lineage','Ready foundations for analytics and AI'] },
-  { icon:'ai', slug:'machine-learning-mlops', name:'Machine Learning & MLOps', summary:'Take machine learning from experiment to dependable service.', intro:'We help teams develop, deploy, and operate machine learning solutions with repeatable workflows and appropriate oversight.', focus:['Use-case and feasibility assessment','Model development and evaluation','Deployment pipelines and monitoring','Drift, versioning, and governance'], stages:['Validate the use case','Prepare data and models','Deploy reproducibly','Monitor and retrain responsibly'], outcomes:['Shorter path from prototype to use','Visible model performance','Repeatable and governed operations'] },
-  { icon:'code', slug:'crm-erp-solutions', name:'CRM & ERP Solutions', summary:'Make core business platforms fit the way you work.', intro:'We support the selection, implementation, integration, and improvement of CRM and ERP platforms around your operating processes.', focus:['Platform assessment and selection','Configuration and workflow design','Data migration and integration','Adoption, training, and support'], stages:['Understand business processes','Design the target solution','Configure and validate','Launch and improve adoption'], outcomes:['Better connected business processes','More useful operational data','A platform users can adopt'] },
-  { icon:'code', slug:'api-development-integration', name:'API Development & Integration', summary:'Create secure, reusable connections between services.', intro:'We design APIs and integration services that help products, partners, and internal systems exchange information safely and consistently.', focus:['API strategy and lifecycle design','REST and event-based services','Authentication and access controls','Developer portals and contract testing'], stages:['Identify consumers and contracts','Design the interface','Build and secure services','Observe usage and version safely'], outcomes:['Reusable service interfaces','Safer partner connectivity','Less tightly coupled systems'] },
-  { icon:'infra', slug:'it-service-management', name:'IT Service Management', summary:'Make IT service delivery clearer, faster, and measurable.', intro:'We help teams design practical service management processes and tooling that improve support experiences and operational visibility.', focus:['ITSM process design','Incident, request, and change workflows','Service catalog and knowledge practices','Tool configuration and reporting'], stages:['Assess service pain points','Design simple workflows','Configure and transition','Measure experience and flow'], outcomes:['Clearer ownership and escalation','More consistent service delivery','Useful operational reporting'] },
-  { icon:'infra', slug:'network-workplace', name:'Network & Digital Workplace', summary:'Connect people to secure, dependable workplace technology.', intro:'We improve network and end-user computing foundations so employees can collaborate and work reliably across locations.', focus:['Network design and optimization','Endpoint and device management','Collaboration and workplace platforms','Workplace security and support'], stages:['Assess users and locations','Design the target workplace','Deploy in manageable waves','Support and optimize experience'], outcomes:['More reliable connectivity','Consistent employee experience','Better-managed devices and access'] },
-  { icon:'shield', slug:'identity-access-management', name:'Identity & Access Management', summary:'Give the right people the right access at the right time.', intro:'We help simplify identity while strengthening access controls across your workforce, applications, and partners.', focus:['Identity lifecycle and access reviews','Single sign-on and federation','Privileged access controls','Zero-trust access patterns'], stages:['Map identities and access','Define policy and roles','Implement and integrate','Review access continuously'], outcomes:['Reduced excessive access','Simpler sign-in experiences','Stronger auditability'] },
-  { icon:'shield', slug:'disaster-recovery-business-continuity', name:'Disaster Recovery & Business Continuity', summary:'Prepare critical services to withstand disruption.', intro:'We help define recovery priorities and testable plans that protect essential technology and business operations.', focus:['Business impact and dependency analysis','Recovery objectives and architecture','Backup and restore strategy','Tabletop and technical recovery exercises'], stages:['Identify critical services','Set recovery targets','Build and document plans','Exercise and close gaps'], outcomes:['Clear recovery priorities','Tested response playbooks','Greater operational resilience'] },
-  { icon:'chart', slug:'finops-cloud-cost-optimization', name:'FinOps & Cloud Cost Optimization', summary:'Make cloud spending visible, accountable, and intentional.', intro:'We bring engineering, finance, and product teams together to understand cloud value and optimize spend without slowing delivery.', focus:['Cost visibility and allocation','Usage and architecture optimization','Budgets, forecasts, and anomaly alerts','FinOps operating practices'], stages:['Establish cost baselines','Find high-value opportunities','Implement safe optimizations','Track value and ownership'], outcomes:['Fewer cost surprises','Clearer team accountability','Cloud investment tied to outcomes'] },
-  { icon:'code', slug:'legacy-modernization', name:'Legacy System Modernization', summary:'Reduce legacy constraints while protecting business continuity.', intro:'We help organizations modernize aging applications and platforms through incremental, risk-aware paths that preserve what still works.', focus:['Application and dependency assessment','Refactoring and re-platforming','Data and interface modernization','Incremental replacement strategies'], stages:['Understand system value and risk','Choose a modernization path','Deliver in controlled increments','Retire or evolve components'], outcomes:['Lower maintenance burden','Reduced change risk','A more adaptable technology estate'] },
-  { icon:'ai', slug:'blockchain-emerging-technology', name:'Blockchain & Emerging Technologies', summary:'Explore new technologies against clearly defined business needs.', intro:'We assess where distributed ledgers, connected devices, and other emerging technologies may solve a specific business problem. The focus is on fit, risk, and responsible prototypes—not technology for its own sake.', focus:['Emerging technology opportunity assessment','Blockchain and distributed ledger use cases','Connected product and IoT architecture','Proofs of concept with value and risk criteria'], stages:['Frame a business question','Assess technical and operating fit','Prototype the smallest useful concept','Review evidence and next steps'], outcomes:['A clear view of relevance','Bounded options and tradeoffs','Evidence-led investment decisions'] },
-];
+        <section className="ent-section ent-section-surface">
+          <div className="ent-container">
+            <div className="ent-services-grid">
+              {coreServices.map((service) => (
+                <a className="ent-service-card" href={`/services/${service.slug}`} key={service.slug}>
+                  <div className="ent-service-top">
+                    <div className="ent-service-icon-wrap">
+                      <ServiceIcon type={service.icon} />
+                    </div>
+                    <span className="ent-service-num">{service.id}</span>
+                  </div>
+                  <h3>{service.name}</h3>
+                  <p>{service.summary}</p>
+                  <div className="ent-service-tags">
+                    {service.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <span className="ent-service-link">
+                    Explore practice <ArrowIcon diagonal />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
 
-const serviceGroups = [
-  { name:'AI & intelligent automation', slugs:['ai-agentic-automation','machine-learning-mlops'] },
-  { name:'Software & product engineering', slugs:['software-development','product-engineering','mobile-app-development'] },
-  { name:'Web & digital experience', slugs:['web-development','ux-ui-design'] },
-  { name:'Quality engineering', slugs:['quality-engineering'] },
-  { name:'Cloud transformation', slugs:['cloud-solutions','cloud-migration-modernization','finops-cloud-cost-optimization'] },
-  { name:'Cybersecurity & resilience', slugs:['cybersecurity','identity-access-management','disaster-recovery-business-continuity'] },
-  { name:'Data engineering & intelligence', slugs:['data-analytics-business-intelligence','data-engineering-governance'] },
-  { name:'DevOps, platform & reliability', slugs:['devops-infrastructure','it-service-management'] },
-  { name:'IT consulting & strategy', slugs:['it-strategy-consulting'] },
-  { name:'Managed IT services', slugs:['managed-it-services'] },
-  { name:'Infrastructure & workplace', slugs:['network-workplace'] },
-  { name:'ERP, CRM & business platforms', slugs:['crm-erp-solutions'] },
-  { name:'APIs & systems integration', slugs:['enterprise-integration','api-development-integration'] },
-  { name:'Modernization & transformation', slugs:['legacy-modernization'] },
-  { name:'Emerging technology', slugs:['blockchain-emerging-technology'] },
-];
-const industries = [
-  ['01', 'Financial services', 'Modernize securely. Move with confidence.'],
-  ['02', 'Healthcare', 'Create connected, human-centered care.'],
-  ['03', 'Manufacturing', 'Make operations more intelligent and resilient.'],
-  ['04', 'Retail & commerce', 'Build better journeys across every channel.'],
-  ['05', 'Technology', 'Accelerate your roadmap and reach.'],
-];
-
-function Header() {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-  return <header className="header"><a className="brand" href="/#home" onClick={close}><Mark/><span>FORZA<small>IT SERVICES & CONSULTING</small></span></a>
-    <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen(!open)}><span/><span/></button>
-    <nav className={open ? 'nav nav-open' : 'nav'} aria-label="Main navigation">
-      <a href="/#who-we-are" onClick={close}>About FORZA</a><a href="/#services" onClick={close}>Services</a><a href="/#industries" onClick={close}>Industries</a><a href="/#approach" onClick={close}>Our approach</a><a href="/#why-forza" onClick={close}>Why FORZA</a>
-      <a className="nav-contact" href="/#contact" onClick={close}>Let’s talk <Arrow diagonal/></a>
-    </nav>
-  </header>;
-}
-
-function Hero() {
-  return <section className="hero" id="home"><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/><div className="orbit-core"><span>F</span></div><div className="orbit-label label-one">STRATEGY</div><div className="orbit-label label-two">ENGINEERING</div><div className="orbit-label label-three">IMPACT</div><div className="hero-spark">✳</div></div>
-    <div className="hero-copy"><div className="eyebrow"><span/> TECHNOLOGY, MOVING YOU FORWARD</div><h1>Make your next<br/>move <em>your best.</em></h1><p className="hero-lede">We help ambitious organizations turn technology into momentum — with the people, ideas, and engineering to make it real.</p><div className="hero-actions"><a href="#contact" className="button button-primary">Let’s build what’s next <Arrow/></a><a href="#services" className="text-link">Explore our capabilities <Arrow/></a></div><div className="hero-proof"><div className="proof-avatars"><span>F</span><span>+</span><span>↗</span></div><p><strong>Built for what’s next.</strong><br/>Grounded in what works.</p></div></div>
-    <div className="hero-bottom"><span>INDEPENDENT THINKING. EXTRAORDINARY OUTCOMES.</span><a href="#about">SCROLL TO EXPLORE <span>↓</span></a></div>
-  </section>;
-}
-
-function Intro() {
-  return <section className="intro section-pad" id="about"><div className="section-kicker">01 / THE FORZA DIFFERENCE</div><div className="intro-grid"><h2>We make technology<br/>work <span>for people.</span></h2><div className="intro-copy"><p className="lead">FORZA is an IT services and consulting partner for organizations ready to move forward with purpose.</p><p>From the first spark of an idea to the systems that power it at scale, we bring strategy and engineering together to solve meaningful challenges and create lasting value.</p><a href="#approach" className="inline-link">Get to know FORZA <Arrow/></a></div></div><div className="stats-row"><div><strong>01</strong><span>One accountable partner<br/>from vision to value</span></div><div><strong>360°</strong><span>Connected thinking across<br/>your technology landscape</span></div><div><strong>∞</strong><span>Built to evolve with<br/>your ambitions</span></div></div></section>;
-}
-
-function Services() {
-  return <section className="services section-pad" id="services"><div className="section-head"><div><div className="section-kicker">02 / WHAT WE DO</div><h2>Ideas into <span>impact.</span></h2></div><p>One connected team. Every capability you need to build, modernize, and grow.</p></div><div className="service-grid">{services.map((service, i) => <a className="service-card" href={`/services/${service.slug}`} key={service.slug}><span className="card-number">{String(i + 1).padStart(2, '0')}</span><Icon type={service.icon}/><h3>{service.name}</h3><p>{service.summary}</p><span className="card-arrow"><Arrow diagonal/></span></a>)}</div><div className="service-foot"><span>{services.length} CONNECTED TECHNOLOGY CAPABILITIES</span><a href="/#contact" className="inline-link">Talk to our team <Arrow/></a></div></section>;
-}
-
-function Innovation() {
-  return <section className="innovation section-pad"><div className="innovation-visual"><div className="grid-glow"/><div className="node node-a">AI</div><div className="node node-b">DATA</div><div className="node node-c">CLOUD</div><div className="node node-d">PEOPLE</div><div className="connect-line line-a"/><div className="connect-line line-b"/><div className="connect-line line-c"/><div className="innovation-center"><Mark/><span>ONE<br/>CONNECTED<br/>FUTURE</span></div><div className="visual-caption">THE FORZA SYSTEM</div></div><div className="innovation-copy"><div className="section-kicker">03 / TECHNOLOGY WITH INTENT</div><h2>Better technology.<br/><span>Better business.</span></h2><p className="lead">Real progress happens when technology connects to the bigger picture.</p><p>We bring emerging technologies and proven disciplines into one clear direction — so every investment solves a real problem, serves your people, and creates room to grow.</p><a href="#approach" className="inline-link">Explore our thinking <Arrow/></a><div className="innovation-tags"><span>AI & AUTOMATION</span><span>SECURE BY DESIGN</span><span>CLOUD-NATIVE</span><span>HUMAN-CENTERED</span></div></div></section>;
-}
-
-function Industries() {
-  return <section className="industries section-pad" id="industries"><div className="section-head"><div><div className="section-kicker">04 / WHERE WE WORK</div><h2>Built around your <span>world.</span></h2></div><p>We understand that progress looks different in every industry. Our work starts with yours.</p></div><div className="industry-list">{industries.map(([n, title, desc]) => <a key={title} className="industry-row" href="#contact"><span className="industry-no">{n}</span><h3>{title}</h3><span className="industry-desc">{desc}</span><Arrow diagonal/></a>)}</div></section>;
-}
-
-function Approach() {
-  const steps = [['01', 'Listen deeply', 'We start with your people, priorities, and the outcomes that matter.'], ['02', 'Shape the opportunity', 'Together, we turn complexity into a clear, achievable direction.'], ['03', 'Build with intent', 'The right team delivers secure, thoughtful solutions that work in the real world.'], ['04', 'Keep moving forward', 'We measure what matters, learn quickly, and keep making progress.']];
-  return <section className="approach section-pad" id="approach"><div className="section-kicker">05 / HOW WE WORK</div><div className="approach-top"><h2>Progress is a<br/><span>team sport.</span></h2><p>Good work starts with listening. Great work happens when we work alongside you — with clarity, care, and a shared definition of success.</p></div><div className="steps">{steps.map(([n, title, desc]) => <div className="step" key={n}><span>{n}</span><h3>{title}</h3><p>{desc}</p></div>)}</div></section>;
-}
-
-function WhyForza() {
-  return <section className="why section-pad"><div className="why-copy"><div className="section-kicker">06 / WHY FORZA</div><h2>Momentum,<br/><span>with meaning.</span></h2><p>Technology should create possibility. We bring the focus, flexibility, and follow-through to turn that possibility into progress you can see.</p><a href="#contact" className="button button-light">Start a conversation <Arrow/></a></div><div className="why-points"><div><span>01</span><h3>Senior minds. Close partnership.</h3><p>Work directly with experienced people who care about your outcomes.</p></div><div><span>02</span><h3>Clarity in the complex.</h3><p>Practical advice and considered delivery, without the noise.</p></div><div><span>03</span><h3>Progress you can feel.</h3><p>Focused teams, open communication, and work that keeps moving.</p></div><div><span>04</span><h3>Made for the long term.</h3><p>Solutions designed to be secure, adaptable, and ready to grow.</p></div></div></section>;
-}
-
-function Contact() {
-  const [submitted, setSubmitted] = useState(false);
-  function handleSubmit(e) { e.preventDefault(); setSubmitted(true); }
-  return <section className="contact section-pad" id="contact"><div className="contact-main"><div><div className="section-kicker">07 / YOUR NEXT MOVE</div><h2>Ready to make<br/><span>something move?</span></h2><p>Tell us where you want to go. We’ll help you find the way forward.</p></div><div className="contact-card"><span className="contact-card-label">START A CONVERSATION</span>{submitted ? <div className="success-message"><div className="success-check">✓</div><h3>Thanks for reaching out.</h3><p>Your message is ready. Connect with us directly at <a href="mailto:hello@forzatech.net">hello@forzatech.net</a>.</p></div> : <form onSubmit={handleSubmit}><label>Your name<input name="name" autoComplete="name" placeholder="How should we address you?" required/></label><label>Work email<input name="email" type="email" autoComplete="email" placeholder="you@company.com" required/></label><label>How can we help?<textarea name="message" rows="3" placeholder="A little about what you’re looking to achieve" required/></label><button className="button button-primary" type="submit">Send an enquiry <Arrow/></button><small>Or email us at <a href="mailto:hello@forzatech.net">hello@forzatech.net</a></small></form>}</div></div></section>;
-}
-
-function Footer() {
-  return <footer className="footer"><div className="footer-top"><a className="brand footer-brand" href="/#opening"><Mark/><span>FORZA<small>IT SERVICES & CONSULTING</small></span></a><p>Technology, moving<br/>you forward.</p><div className="footer-nav"><a href="/#who-we-are">About FORZA</a><a href="/#services">Services</a><a href="/#clients">Who we serve</a><a href="/#approach">Our approach</a><a href="/#contact">Contact</a></div><a className="back-top" href="/#opening">BACK TO TOP ↑</a></div><WorldMapFooter/><div className="footer-bottom"><span>© {new Date().getFullYear()} FORZA IT Services & Consulting</span><span>Built for what’s next.</span><div><a href="mailto:hello@forzatech.net">hello@forzatech.net</a><a href="/#opening">Back to website</a></div></div></footer>;
+        <section className="ent-section ent-section-white">
+          <div className="ent-container">
+            <div className="ent-consulting-box">
+              <div className="ent-consulting-box-head">
+                <h3>Overarching IT Consulting Framework</h3>
+                <span className="ent-consulting-tag">Integrated Across All 6 Practices</span>
+              </div>
+              <div className="ent-consulting-list">
+                {consultingPillars.map((pillar) => (
+                  <div className="ent-consulting-item" key={pillar.index}>
+                    <div className="ent-consulting-num">{pillar.index}</div>
+                    <div>
+                      <h4>{pillar.title}</h4>
+                      <p>{pillar.detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <EnterpriseFooter />
+    </div>
+  );
 }
 
 function ServiceDetail({ service }) {
-  if (!service) return <><Header/><main className="service-not-found"><div className="section-kicker">SERVICE NOT FOUND</div><h1>Let’s find the right way forward.</h1><a className="button button-primary" href="/#services">View all services <Arrow/></a></main><Footer/></>;
-  const related = services.filter(item => item.slug !== service.slug).slice(0, 3);
-  return <><Header/><main className="service-page">
-    <section className="service-hero"><div className="service-hero-glow"/><div className="service-hero-content"><a href="/#services" className="service-back"><Arrow/> ALL SERVICES</a><div className="service-hero-layout"><div><div className="eyebrow"><span/> FORZA CAPABILITY / {String(services.indexOf(service) + 1).padStart(2, '0')}</div><h1>{service.name}</h1><p className="service-summary">{service.summary}</p><div className="hero-actions"><a href="/#contact" className="button button-primary">Talk to a specialist <Arrow/></a><a href="/#approach" className="text-link">How we work <Arrow/></a></div></div><div className="service-emblem"><Icon type={service.icon}/><span>THOUGHTFUL<br/>DELIVERY</span><i>FORZA / {String(services.indexOf(service) + 1).padStart(2, '0')}</i></div></div></div><div className="service-hero-bottom"><span>STRATEGY · ENGINEERING · OUTCOMES</span><span>BUILT AROUND YOUR BUSINESS</span></div></section>
-    <section className="service-overview section-pad"><div className="section-kicker">01 / THE OPPORTUNITY</div><div className="service-overview-grid"><h2>Technology that<br/><span>moves work forward.</span></h2><div><p className="lead">{service.intro}</p><p>Every engagement is shaped around your context: the people who use the service, the systems it depends on, and the business outcomes you need to see. We bring clear ownership from the first conversation through delivery and continuous improvement.</p><a href="/#contact" className="inline-link">Discuss your priorities <Arrow/></a></div></div></section>
-    <section className="service-focus section-pad"><div className="service-section-heading"><div><div className="section-kicker">02 / HOW WE HELP</div><h2>Expertise, applied<br/><span>where it counts.</span></h2></div><p>We shape the scope to your environment and bring the right mix of advisory, design, and hands-on delivery.</p></div><div className="service-focus-grid">{service.focus.map((item, i) => <div className="focus-card" key={item}><span>{String(i + 1).padStart(2, '0')}</span><h3>{item}</h3><Arrow diagonal/></div>)}</div></section>
-    <section className="service-delivery section-pad"><div className="section-kicker">03 / OUR DELIVERY MODEL</div><div className="service-delivery-intro"><h2>Clear steps.<br/><span>Shared progress.</span></h2><p>Our team stays close to yours throughout the engagement. You see what is happening, what is changing, and what comes next.</p></div><div className="service-stages">{service.stages.map((stage, i) => <article className="service-stage" key={stage}><div className="stage-top"><span>0{i + 1}</span><div className="stage-dot"/></div><h3>{stage}</h3><p>{[service.intro, 'We agree the scope, decision owners, success measures, and the right delivery rhythm together.', 'Our specialists deliver in visible increments, validate against real needs, and keep quality and security in view.', 'We review outcomes with your team, share knowledge, and identify the next highest-value improvements.'][i]}</p></article>)}</div></section>
-    <section className="service-outcomes section-pad"><div><div className="section-kicker">04 / WHAT GOOD LOOKS LIKE</div><h2>Progress you<br/><span>can measure.</span></h2></div><div className="outcome-list">{service.outcomes.map((outcome, i) => <div key={outcome}><span>0{i + 1}</span><p>{outcome}</p><b>↗</b></div>)}</div></section>
-    <section className="service-contact section-pad"><div><div className="section-kicker">READY WHEN YOU ARE</div><h2>Let’s make your<br/><span>next move count.</span></h2><p>Tell us what you’re working toward. We’ll bring the right people to the conversation.</p></div><a className="button button-primary" href="/#contact">Start a conversation <Arrow/></a></section>
-    <section className="related-services section-pad"><div className="section-kicker">EXPLORE MORE CAPABILITIES</div><div className="related-heading"><h2>Connected expertise.</h2><a href="/#services" className="inline-link">All services <Arrow/></a></div><div className="related-grid">{related.map(item => <a className="related-card" key={item.slug} href={`/services/${item.slug}`}><Icon type={item.icon}/><h3>{item.name}</h3><p>{item.summary}</p><Arrow diagonal/></a>)}</div></section>
-  </main><Footer/></>;
-}
+  if (!service) {
+    return (
+      <div className="ent-site">
+        <EnterpriseHeader />
+        <main>
+          <section className="ent-hero" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center' }}>
+            <div className="ent-container" style={{ position: 'relative', zIndex: 2 }}>
+              <div className="ent-eyebrow ent-eyebrow-dark">
+                <span className="ent-eyebrow-dot" />
+                Page Not Found
+              </div>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(34px, 4vw, 48px)', margin: '16px 0 24px', color: '#fff' }}>
+                Explore FORZA’s six core practices.
+              </h1>
+              <a className="ent-btn ent-btn-primary" href="/#services">
+                View Core Services <ArrowIcon />
+              </a>
+            </div>
+          </section>
+        </main>
+        <EnterpriseFooter />
+      </div>
+    );
+  }
 
-function ServiceDirectory() {
-  const [active, setActive] = useState('All disciplines');
-  const [query, setQuery] = useState('');
-  const selectedGroup = serviceGroups.find(group => group.name === active);
-  const visibleServices = services.filter(service => {
-    const matchesGroup = !selectedGroup || selectedGroup.slugs.includes(service.slug);
-    const category = serviceGroups.find(group => group.slugs.includes(service.slug))?.name || '';
-    const searchable = `${service.name} ${service.summary} ${category}`.toLowerCase();
-    return matchesGroup && searchable.includes(query.trim().toLowerCase());
-  });
+  const related = coreServices.filter((item) => item.slug !== service.slug).slice(0, 3);
 
-  return <><Header/><main className="service-directory">
-    <section className="catalog-hero"><div className="catalog-hero-grid" aria-hidden="true"/><div className="catalog-hero-copy"><a className="catalog-back" href="/#services"><Arrow/> BACK TO FORZA</a><div className="catalog-kicker"><i/> CAPABILITY LANDSCAPE / 01</div><h1>One connected<br/><em>technology practice.</em></h1><p>Explore FORZA’s planned service portfolio, organized around the challenges businesses need to solve. Each capability opens a dedicated page with delivery details.</p><a className="catalog-hero-link" href="#capability-index">Explore the disciplines <Arrow/></a></div><div className="catalog-hero-visual" aria-hidden="true"><div className="catalog-orbit orbit-a"/><div className="catalog-orbit orbit-b"/><div className="catalog-orbit orbit-c"/><div className="catalog-orbit-core"><Mark/><span>FORZA</span></div><i className="catalog-orbit-node node-a"/><i className="catalog-orbit-node node-b"/><i className="catalog-orbit-node node-c"/></div><div className="catalog-hero-foot"><span>15 CONNECTED DISCIPLINES</span><span>PLANNED PORTFOLIO / SUBJECT TO EVOLVE</span></div></section>
-    <section className="catalog-index section-pad" id="capability-index"><div className="catalog-index-head"><div><div className="section-kicker">THE FORZA CAPABILITY INDEX</div><h2>Find the right<br/><span>place to begin.</span></h2></div><p>From an early opportunity assessment to ongoing engineering, each engagement is shaped to the client’s context.</p></div>
-      <div className="catalog-tools"><label className="catalog-search"><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search capabilities" aria-label="Search service capabilities"/><kbd>/</kbd></label><span className="catalog-count">{String(visibleServices.length).padStart(2,'0')} SERVICES</span></div>
-      <div className="catalog-filters" role="group" aria-label="Filter services by discipline"><button className={active==='All disciplines'?'selected':''} onClick={()=>setActive('All disciplines')}>All disciplines <span>{services.length}</span></button>{serviceGroups.map(group=><button key={group.name} className={active===group.name?'selected':''} onClick={()=>setActive(group.name)}>{group.name}<span>{group.slugs.length}</span></button>)}</div>
-      {visibleServices.length ? <div className="catalog-grid">{visibleServices.map((service,index)=>{const category=serviceGroups.find(group=>group.slugs.includes(service.slug))?.name;return <a className="catalog-card" href={`/services/${service.slug}`} key={service.slug} style={{'--catalog-index':index}}><span className="catalog-card-top"><b>{String(index+1).padStart(2,'0')}</b><span>{category}</span><i><Arrow diagonal/></i></span><span className="catalog-card-icon"><Icon type={service.icon}/></span><h3>{service.name}</h3><p>{service.summary}</p><span className="catalog-card-cta">VIEW SERVICE PAGE <Arrow/></span></a>})}</div> : <div className="catalog-empty"><span>NO MATCHES</span><p>Try another search term or select a different discipline.</p><button onClick={()=>{setQuery('');setActive('All disciplines')}}>Reset filters</button></div>}
-      <div className="catalog-note"><i/> FORZA’S SERVICES ARE PROPOSED CAPABILITIES. SCOPE AND AVAILABILITY WOULD BE AGREED WITH EACH CLIENT.</div>
-    </section>
-  </main><Footer/></>;
+  return (
+    <div className="ent-site">
+      <EnterpriseHeader />
+      <main>
+        <section className="ent-hero" style={{ padding: '72px 0' }}>
+          <div className="ent-hero-grid-bg" aria-hidden="true" />
+          <div className="ent-container" style={{ position: 'relative', zIndex: 2 }}>
+            <a
+              href="/#services"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#94a3b8',
+                marginBottom: '24px',
+              }}
+            >
+              <span style={{ transform: 'rotate(180deg)', display: 'inline-flex' }}>
+                <ArrowIcon />
+              </span>
+              All Core Services
+            </a>
+            <div className="ent-eyebrow ent-eyebrow-dark">
+              <span className="ent-eyebrow-dot" />
+              Practice {service.id} / FORZA Engineering
+            </div>
+            <h1
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(36px, 4.6vw, 56px)',
+                fontWeight: 700,
+                lineHeight: 1.08,
+                letterSpacing: '-0.03em',
+                margin: '16px 0 20px',
+                color: '#ffffff',
+                maxWidth: '820px',
+              }}
+            >
+              {service.name}
+            </h1>
+            <p style={{ maxWidth: '640px', fontSize: '18px', lineHeight: 1.65, color: '#cbd5e1', margin: '0 0 32px' }}>
+              {service.summary}
+            </p>
+            <div className="ent-hero-actions">
+              <a className="ent-btn ent-btn-primary" href="/#contact">
+                Discuss Your Project <ArrowIcon />
+              </a>
+              <a className="ent-btn ent-btn-secondary" href="/#approach">
+                Our Delivery Approach <ArrowIcon />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="ent-section ent-section-white">
+          <div className="ent-container ent-positioning-grid">
+            <div className="ent-positioning-copy">
+              <div className="ent-eyebrow">
+                <span className="ent-eyebrow-dot" />
+                Practice Overview
+              </div>
+              <h2>Consulting-led execution built around your environment.</h2>
+              <p className="ent-positioning-lead">{service.intro}</p>
+              <p>
+                Every engagement begins with clear business alignment, documented architecture decisions, and senior technical ownership from discovery through production handover.
+              </p>
+            </div>
+
+            <div className="ent-consulting-box">
+              <div className="ent-consulting-box-head">
+                <h3>Core Focus Areas</h3>
+                <span className="ent-consulting-tag">{service.shortName}</span>
+              </div>
+              <div className="ent-consulting-list">
+                {service.focus.map((item, idx) => (
+                  <div className="ent-consulting-item" key={item}>
+                    <div className="ent-consulting-num">{String(idx + 1).padStart(2, '0')}</div>
+                    <div>
+                      <h4>{item}</h4>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="ent-section ent-section-dark">
+          <div className="ent-container">
+            <div className="ent-section-head">
+              <div>
+                <div className="ent-eyebrow ent-eyebrow-dark">
+                  <span className="ent-eyebrow-dot" />
+                  Delivery Rhythm
+                </div>
+                <h2>Structured stages.<br />Visible outcomes.</h2>
+              </div>
+              <p>Clear checkpoints keep your stakeholders aligned on scope, architecture, quality, and timelines.</p>
+            </div>
+
+            <div className="ent-models-grid">
+              {service.stages.map((stage, idx) => (
+                <article className="ent-model-card" key={stage}>
+                  <div className="ent-model-top">
+                    <span className="ent-model-code">{String(idx + 1).padStart(2, '0')}</span>
+                    <span className="ent-model-cadence">Stage {idx + 1}</span>
+                  </div>
+                  <h3>{stage}</h3>
+                  <p>
+                    {[
+                      'Align stakeholders, technical constraints, and measurable success criteria before implementation.',
+                      'Establish clean architecture, security boundaries, and integration patterns tailored to your systems.',
+                      'Deliver in iterative, tested increments with automated quality gates and transparent progress.',
+                      'Validate production readiness, transfer documentation, and support continuous optimization.',
+                    ][idx]}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="ent-section ent-section-surface">
+          <div className="ent-container">
+            <div className="ent-section-head">
+              <div>
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Target Outcomes
+                </div>
+                <h2>What success looks like.</h2>
+              </div>
+              <p>Practical operational and engineering improvements designed to endure beyond initial launch.</p>
+            </div>
+
+            <div className="ent-insights-grid">
+              {service.outcomes.map((outcome, idx) => (
+                <div className="ent-why-card" key={outcome} style={{ background: '#ffffff' }}>
+                  <span>{String(idx + 1).padStart(2, '0')}</span>
+                  <h3>{outcome}</h3>
+                </div>
+              ))}
+            </div>
+
+            <div className="ent-services-footer" style={{ marginTop: '48px' }}>
+              <p>
+                <strong>Explore complementary capabilities</strong> across FORZA’s six core engineering practices.
+              </p>
+              <a className="ent-btn ent-btn-primary" href="/#contact">
+                Discuss Your Project <ArrowIcon />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="ent-section ent-section-white">
+          <div className="ent-container">
+            <div className="ent-section-head">
+              <div>
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Related Practices
+                </div>
+                <h2>Connected capabilities.</h2>
+              </div>
+              <a className="ent-btn ent-btn-outline-light" href="/services">
+                All 6 Practices <ArrowIcon />
+              </a>
+            </div>
+
+            <div className="ent-services-grid">
+              {related.map((item) => (
+                <a className="ent-service-card" href={`/services/${item.slug}`} key={item.slug}>
+                  <div className="ent-service-top">
+                    <div className="ent-service-icon-wrap">
+                      <ServiceIcon type={item.icon} />
+                    </div>
+                    <span className="ent-service-num">{item.id}</span>
+                  </div>
+                  <h3>{item.name}</h3>
+                  <p>{item.summary}</p>
+                  <span className="ent-service-link">
+                    Explore practice <ArrowIcon diagonal />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <EnterpriseFooter />
+    </div>
+  );
 }
 
 function App() {
-  if (window.location.pathname === '/services' || window.location.pathname === '/services/') return <ServiceDirectory/>;
-  const serviceMatch = window.location.pathname.match(/^\/services\/([^/]+)\/?$/);
-  if (serviceMatch) return <ServiceDetail service={services.find(item => item.slug === serviceMatch[1])}/>;
-  if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return <ServiceDetail service={null}/>;
-  return <BusinessShowcase/>;
+  const path = window.location.pathname;
+  if (path === '/services' || path === '/services/') {
+    return <ServiceDirectory />;
+  }
+  const serviceMatch = path.match(/^\/services\/([^/]+)\/?$/);
+  if (serviceMatch) {
+    return <ServiceDetail service={findCoreService(serviceMatch[1])} />;
+  }
+  if (path !== '/' && path !== '/index.html') {
+    return <ServiceDetail service={null} />;
+  }
+  return <BusinessShowcase />;
 }
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
