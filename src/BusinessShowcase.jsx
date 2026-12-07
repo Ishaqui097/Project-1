@@ -1,7 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import WorldMapFooter from './WorldMapFooter.jsx';
+import {
+  EnterpriseHeader,
+  EnterpriseFooter,
+  ArrowIcon,
+  ServiceIcon,
+  FaqAccordion,
+} from './components/EnterpriseUI.jsx';
+
+const Hero3DCanvas = lazy(() => import('./components/Hero3DCanvas.jsx'));
 import {
   coreServices,
   consultingPillars,
@@ -12,200 +20,42 @@ import {
   deliveryApproach,
   insightsResources,
 } from './data/services.js';
-import './enterprise.css';
+import { SpaLink } from './router.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function ArrowIcon({ diagonal = false }) {
-  return (
-    <svg className="ent-arrow" viewBox="0 0 20 20" aria-hidden="true">
-      <path d={diagonal ? 'M5 15 15 5M7 5h8v8' : 'M4 10h12m-5-5 5 5-5 5'} />
-    </svg>
-  );
-}
+export { EnterpriseHeader, EnterpriseFooter, ArrowIcon, ServiceIcon };
 
-export function BrandMark() {
-  return (
-    <svg className="ent-brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M7 30 17 8h8L15 30H7Zm11 0 10-22h6L24 30h-6Z" fill="currentColor" />
-      <path d="M20 30h13" stroke="currentColor" strokeWidth="3" />
-    </svg>
-  );
-}
-
-export function ServiceIcon({ type }) {
-  const paths = {
-    ai: (
-      <>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2" />
-      </>
-    ),
-    code: (
-      <>
-        <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" />
-      </>
-    ),
-    cloud: (
-      <>
-        <path d="M7 18a4 4 0 1 1 .8-7.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1 0 7Z" />
-        <path d="M12 13v7m-3-3 3 3 3-3" />
-      </>
-    ),
-    shield: (
-      <>
-        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-        <path d="m9 12 2 2 4-4" />
-      </>
-    ),
-    qa: (
-      <>
-        <path d="m8 12 3 3 5-5" />
-        <circle cx="12" cy="12" r="9" />
-      </>
-    ),
-    chart: (
-      <>
-        <path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" />
-      </>
-    ),
-  };
-
-  return (
-    <svg
-      className="service-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths[type] || paths.code}
-    </svg>
-  );
-}
-
-export function EnterpriseHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
-
-  return (
-    <header className="ent-header">
-      <div className="ent-container ent-header-inner">
-        <a className="ent-brand" href="/#top" onClick={closeMenu} aria-label="FORZA IT Services & Consulting Home">
-          <BrandMark />
-          <span className="ent-brand-text">
-            <strong>FORZA</strong>
-            <small>IT SERVICES &amp; CONSULTING</small>
-          </span>
-        </a>
-
-        <nav className={menuOpen ? 'ent-nav is-open' : 'ent-nav'} aria-label="Primary navigation">
-          <a href="/#services" onClick={closeMenu}>Services</a>
-          <a href="/#industries" onClick={closeMenu}>Industries</a>
-          <a href="/#why-forza" onClick={closeMenu}>Why FORZA</a>
-          <a href="/#capabilities" onClick={closeMenu}>Capabilities</a>
-          <a href="/#approach" onClick={closeMenu}>Approach</a>
-          <a href="/#insights" onClick={closeMenu}>Insights</a>
-          <a className="ent-btn ent-btn-primary ent-mobile-cta" href="/#contact" onClick={closeMenu}>
-            Discuss Your Project <ArrowIcon />
-          </a>
-        </nav>
-
-        <div className="ent-header-actions">
-          <a className="ent-btn ent-btn-primary ent-header-cta" href="/#contact">
-            Discuss Your Project <ArrowIcon />
-          </a>
-          <button
-            className="ent-menu-toggle"
-            type="button"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            <span />
-            <span />
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-export function EnterpriseFooter() {
-  return (
-    <footer className="ent-footer">
-      <div className="ent-container">
-        <div className="ent-footer-grid">
-          <div className="ent-footer-brand">
-            <a className="ent-brand" href="/#top">
-              <BrandMark />
-              <span className="ent-brand-text">
-                <strong>FORZA</strong>
-                <small>IT SERVICES &amp; CONSULTING</small>
-              </span>
-            </a>
-            <p>
-              Modern IT consulting and engineering partner helping ambitious organizations build, modernize, and scale across the USA, UK, Canada, and India.
-            </p>
-          </div>
-
-          <div className="ent-footer-col">
-            <h4>Core Services</h4>
-            <ul>
-              {coreServices.map((service) => (
-                <li key={service.slug}>
-                  <a href={`/services/${service.slug}`}>{service.name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="ent-footer-col">
-            <h4>Company</h4>
-            <ul>
-              <li><a href="/#positioning">IT Consulting</a></li>
-              <li><a href="/#industries">Industries We Serve</a></li>
-              <li><a href="/#why-forza">Why Choose FORZA</a></li>
-              <li><a href="/#engagement-models">Engagement Models</a></li>
-              <li><a href="/#approach">Delivery Approach</a></li>
-              <li><a href="/#insights">Insights &amp; Resources</a></li>
-            </ul>
-          </div>
-
-          <div className="ent-footer-col">
-            <h4>Connect</h4>
-            <ul>
-              <li><a href="mailto:hello@forzatech.net">hello@forzatech.net</a></li>
-              <li><a href="/#contact">Discuss Your Project</a></li>
-              <li><a href="/services">Service Architecture</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <WorldMapFooter />
-
-        <div className="ent-footer-bottom">
-          <span>© {new Date().getFullYear()} FORZA IT Services &amp; Consulting. All rights reserved.</span>
-          <span>Serving clients across the USA, UK, Canada &amp; India</span>
-        </div>
-      </div>
-    </footer>
-  );
-}
+const designationSuggestions = [
+  'CEO / Founder',
+  'Co-Founder',
+  'CTO',
+  'CIO',
+  'COO',
+  'Managing Director',
+  'VP of Engineering',
+  'IT Director',
+  'Project Manager',
+  'Product Manager',
+  'Business Development Manager',
+  'Procurement Manager',
+  'Other',
+];
 
 function BusinessShowcase() {
+  const [heroServiceSlug, setHeroServiceSlug] = useState(coreServices[0].slug);
+  const [activeTechCategory, setActiveTechCategory] = useState('All');
   const [activeStep, setActiveStep] = useState(0);
   const [formState, setFormState] = useState({
     name: '',
     email: '',
+    designation: '',
     company: '',
     region: 'United States',
     service: 'AI & Intelligent Automation',
     message: '',
   });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -216,18 +66,59 @@ function BusinessShowcase() {
 
     const motion = gsap.matchMedia();
     motion.add('(prefers-reduced-motion: no-preference)', () => {
-      const revealEls = root.querySelectorAll('.ent-reveal');
-      revealEls.forEach((el) => {
+      const heroEls = root.querySelectorAll('.ent-hero-animate');
+      if (heroEls.length) {
         gsap.fromTo(
-          el,
-          { autoAlpha: 0, y: 20 },
+          heroEls,
+          { autoAlpha: 0, y: 18 },
           {
             autoAlpha: 1,
             y: 0,
             duration: 0.65,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            stagger: 0.08,
+            ease: 'power3.out',
+            onComplete: () => gsap.set(heroEls, { clearProps: 'transform' }),
+          }
+        );
+      }
+
+      const revealEls = root.querySelectorAll('.ent-reveal');
+      revealEls.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { autoAlpha: 0, y: 14 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.55,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
             onComplete: () => gsap.set(el, { clearProps: 'transform' }),
+          }
+        );
+      });
+
+      const staggerGroups = [
+        '.ent-services-grid .ent-service-card',
+        '.ent-industries-grid .ent-industry-card',
+        '.ent-why-grid .ent-why-card',
+        '.ent-models-grid .ent-model-card',
+        '.ent-insights-grid .ent-insight-card',
+      ];
+      staggerGroups.forEach((selector) => {
+        const items = root.querySelectorAll(selector);
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { autoAlpha: 0, y: 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.48,
+            stagger: 0.055,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: items[0], start: 'top 90%', once: true },
+            onComplete: () => gsap.set(items, { clearProps: 'transform' }),
           }
         );
       });
@@ -239,16 +130,69 @@ function BusinessShowcase() {
       };
     });
 
-    return () => motion.revert();
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tiltCleanups = [];
+
+    if (finePointer && !reducedMotion) {
+      const cards = root.querySelectorAll('.ent-service-card');
+      cards.forEach((card) => {
+        const onMove = (event) => {
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          card.style.setProperty('--rx', `${(0.5 - y) * 5}deg`);
+          card.style.setProperty('--ry', `${(x - 0.5) * 5}deg`);
+          card.style.setProperty('--mx', `${x * 100}%`);
+          card.style.setProperty('--my', `${y * 100}%`);
+        };
+        const onLeave = () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        };
+        card.addEventListener('pointermove', onMove, { passive: true });
+        card.addEventListener('pointerleave', onLeave, { passive: true });
+        tiltCleanups.push(() => {
+          card.removeEventListener('pointermove', onMove);
+          card.removeEventListener('pointerleave', onLeave);
+        });
+      });
+    }
+
+    return () => {
+      motion.revert();
+      tiltCleanups.forEach((cleanup) => cleanup());
+    };
   }, []);
 
   function handleFieldChange(event) {
     const { name, value } = event.target;
     setFormState((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  }
+
+  function validateForm() {
+    const errors = {};
+    if (!formState.name.trim()) errors.name = 'Please enter your full name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formState.email.trim())) {
+      errors.email = 'Please enter a valid work email address.';
+    }
+    if (!formState.designation.trim()) {
+      errors.designation = 'Please enter your designation or job title.';
+    }
+    if (formState.message.trim().length < 8) {
+      errors.message = 'Please share a brief overview of your project or goals.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   }
 
   async function handleFormSubmit(event) {
     event.preventDefault();
+    if (!validateForm()) return;
+
     setSubmitting(true);
     setSubmitError('');
 
@@ -265,14 +209,15 @@ function BusinessShowcase() {
         signal: controller.signal,
         body: JSON.stringify({
           access_key: 'bd67e41e-b463-4abd-90a3-bf3f7c387364',
-          subject: `FORZA Consultation Request: ${formState.service} (${formState.name})`,
+          subject: `FORZA Consultation Request: ${formState.service} (${formState.name} - ${formState.designation.trim()})`,
           from_name: 'FORZA Website Consultation Form',
-          name: formState.name,
-          email: formState.email,
-          company: formState.company || 'Not provided',
+          name: formState.name.trim(),
+          email: formState.email.trim(),
+          designation: formState.designation.trim(),
+          company: formState.company.trim() || 'Not provided',
           region: formState.region,
           service: formState.service,
-          message: formState.message,
+          message: formState.message.trim(),
         }),
       });
 
@@ -300,41 +245,51 @@ function BusinessShowcase() {
   const mailtoHref = `mailto:syedishaqui097@gmail.com?subject=${encodeURIComponent(
     `FORZA Consultation Request: ${formState.service}`
   )}&body=${encodeURIComponent(
-    `Name: ${formState.name}\nWork Email: ${formState.email}\nCompany: ${formState.company || 'Not provided'}\nRegion: ${formState.region}\nService: ${formState.service}\n\nProject Brief:\n${formState.message}`
+    `Name: ${formState.name}\nWork Email: ${formState.email}\nDesignation / Job Title: ${formState.designation}\nCompany: ${formState.company || 'Not provided'}\nRegion: ${formState.region}\nService: ${formState.service}\n\nProject Brief:\n${formState.message}`
   )}`;
 
+  const activeHeroService =
+    coreServices.find((item) => item.slug === heroServiceSlug) || coreServices[0];
+  const visibleTechGroups =
+    activeTechCategory === 'All'
+      ? techCapabilities
+      : techCapabilities.filter((group) => group.category === activeTechCategory);
   const currentDelivery = deliveryApproach[activeStep];
 
   return (
-    <div className="ent-site" id="top">
+    <div className="ent-site ent-page-enter" id="top">
       <EnterpriseHeader />
 
       <main>
         {/* 2. Hero Section */}
         <section className="ent-hero" aria-labelledby="hero-title">
           <div className="ent-hero-grid-bg" aria-hidden="true" />
+          <div className="ent-hero-glow" aria-hidden="true" />
+          <Suspense fallback={null}>
+            <Hero3DCanvas />
+          </Suspense>
           <div className="ent-container ent-hero-layout">
             <div className="ent-hero-copy">
-              <div className="ent-eyebrow ent-eyebrow-dark">
+              <div className="ent-eyebrow ent-eyebrow-dark ent-hero-animate">
                 <span className="ent-eyebrow-dot" />
                 International IT Services &amp; Consulting
               </div>
-              <h1 id="hero-title">
+              <h1 id="hero-title" className="ent-hero-animate">
                 Engineering Intelligent Solutions.
                 <span>Accelerating Business Growth.</span>
               </h1>
-              <p className="ent-hero-lede">
+              <p className="ent-hero-lede ent-hero-animate">
                 FORZA helps businesses build, modernize, and scale through intelligent automation, software engineering, cloud solutions, cybersecurity, and quality-driven technology services.
               </p>
-              <div className="ent-hero-actions">
-                <a className="ent-btn ent-btn-primary" href="#contact">
+              <div className="ent-hero-actions ent-hero-animate">
+                <SpaLink className="ent-btn ent-btn-primary" href="/#contact">
                   Discuss Your Project <ArrowIcon />
-                </a>
-                <a className="ent-btn ent-btn-secondary" href="#services">
+                </SpaLink>
+                <SpaLink className="ent-btn ent-btn-secondary" href="/#services">
                   Explore Our Services <ArrowIcon />
-                </a>
+                </SpaLink>
               </div>
-              <div className="ent-hero-markets">
+              <div className="ent-hero-markets ent-hero-animate">
                 <strong>Global Delivery Focus:</strong>
                 <span>United States</span>
                 <span>·</span>
@@ -346,7 +301,7 @@ function BusinessShowcase() {
               </div>
             </div>
 
-            <div className="ent-hero-visual" aria-label="FORZA Enterprise Architecture Overview">
+            <div className="ent-hero-visual ent-hero-animate" aria-label="FORZA Interactive Architecture Preview">
               <div className="ent-arch-card">
                 <div className="ent-arch-header">
                   <span>FORZA Delivery Architecture</span>
@@ -359,13 +314,33 @@ function BusinessShowcase() {
                   <p>Architecture alignment, modernization roadmaps, and technical governance across every engagement.</p>
                 </div>
 
-                <div className="ent-arch-pillars">
-                  {coreServices.map((service) => (
-                    <div className="ent-arch-pillar" key={service.slug}>
-                      <i aria-hidden="true" />
-                      <span>{service.shortName}</span>
-                    </div>
-                  ))}
+                <div className="ent-arch-pillars" role="tablist" aria-label="Preview core practices">
+                  {coreServices.map((service) => {
+                    const isSelected = service.slug === heroServiceSlug;
+                    return (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        className={`ent-arch-pillar ${isSelected ? 'is-active' : ''}`}
+                        key={service.slug}
+                        onClick={() => setHeroServiceSlug(service.slug)}
+                      >
+                        <i aria-hidden="true" />
+                        <span>{service.shortName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="ent-arch-preview" key={activeHeroService.slug}>
+                  <div className="ent-arch-preview-head">
+                    <strong>{activeHeroService.name}</strong>
+                    <SpaLink href={`/services/${activeHeroService.slug}`}>
+                      Explore <ArrowIcon diagonal />
+                    </SpaLink>
+                  </div>
+                  <p>{activeHeroService.summary}</p>
                 </div>
 
                 <div className="ent-arch-footer">
@@ -394,9 +369,9 @@ function BusinessShowcase() {
               <p>
                 Rather than treating IT consulting as an isolated advisory silo, we embed strategic architecture and business alignment directly into all six of our core engineering practices—ensuring every technical decision drives measurable operational value.
               </p>
-              <a className="ent-btn ent-btn-outline-light" href="#contact">
+              <SpaLink className="ent-btn ent-btn-outline-light" href="/#contact">
                 Schedule a Discovery Call <ArrowIcon />
-              </a>
+              </SpaLink>
             </div>
 
             <div className="ent-consulting-box">
@@ -437,7 +412,7 @@ function BusinessShowcase() {
 
             <div className="ent-services-grid ent-reveal">
               {coreServices.map((service) => (
-                <a className="ent-service-card" href={`/services/${service.slug}`} key={service.slug}>
+                <SpaLink className="ent-service-card" href={`/services/${service.slug}`} key={service.slug}>
                   <div className="ent-service-top">
                     <div className="ent-service-icon-wrap">
                       <ServiceIcon type={service.icon} />
@@ -454,7 +429,7 @@ function BusinessShowcase() {
                   <span className="ent-service-link">
                     Explore practice <ArrowIcon diagonal />
                   </span>
-                </a>
+                </SpaLink>
               ))}
             </div>
 
@@ -462,9 +437,9 @@ function BusinessShowcase() {
               <p>
                 <strong>Need help scoping a multi-disciplinary initiative?</strong> Our consulting team helps you sequence the right capabilities.
               </p>
-              <a className="ent-btn ent-btn-outline-light" href="/services">
+              <SpaLink className="ent-btn ent-btn-outline-light" href="/services">
                 View Service Architecture <ArrowIcon />
-              </a>
+              </SpaLink>
             </div>
           </div>
         </section>
@@ -510,9 +485,9 @@ function BusinessShowcase() {
               <p>
                 Organizations choose external engineering partners for speed and capability—but stay for trust, transparency, and predictable execution. FORZA is structured around senior accountability from discovery through production.
               </p>
-              <a className="ent-btn ent-btn-primary" href="#contact">
+              <SpaLink className="ent-btn ent-btn-primary" href="/#contact">
                 Start a Conversation <ArrowIcon />
-              </a>
+              </SpaLink>
             </div>
 
             <div className="ent-why-grid">
@@ -543,8 +518,32 @@ function BusinessShowcase() {
               </p>
             </div>
 
-            <div className="ent-tech-grid ent-reveal">
+            <div className="ent-tech-filters ent-reveal" role="tablist" aria-label="Filter technology capabilities">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTechCategory === 'All'}
+                className={activeTechCategory === 'All' ? 'is-active' : ''}
+                onClick={() => setActiveTechCategory('All')}
+              >
+                All Domains
+              </button>
               {techCapabilities.map((group) => (
+                <button
+                  key={group.category}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTechCategory === group.category}
+                  className={activeTechCategory === group.category ? 'is-active' : ''}
+                  onClick={() => setActiveTechCategory(group.category)}
+                >
+                  {group.category}
+                </button>
+              ))}
+            </div>
+
+            <div className="ent-tech-grid ent-reveal">
+              {visibleTechGroups.map((group) => (
                 <div className="ent-tech-card" key={group.category}>
                   <h3>{group.category}</h3>
                   <ul className="ent-tech-list">
@@ -635,7 +634,7 @@ function BusinessShowcase() {
                 })}
               </div>
 
-              <div className="ent-approach-detail" role="tabpanel">
+              <div className="ent-approach-detail" role="tabpanel" key={currentDelivery.step}>
                 <div className="ent-approach-index">
                   {currentDelivery.step} <small>/ 05</small>
                 </div>
@@ -687,7 +686,7 @@ function BusinessShowcase() {
 
             <div className="ent-insights-grid ent-reveal">
               {insightsResources.map((article) => (
-                <a
+                <SpaLink
                   className="ent-insight-card"
                   href={`/services/${article.serviceSlug}`}
                   key={article.title}
@@ -701,8 +700,20 @@ function BusinessShowcase() {
                   <span className="ent-insight-cta">
                     Explore related practice <ArrowIcon />
                   </span>
-                </a>
+                </SpaLink>
               ))}
+            </div>
+
+            <div className="ent-faq-wrap ent-reveal">
+              <div className="ent-faq-intro">
+                <div className="ent-eyebrow">
+                  <span className="ent-eyebrow-dot" />
+                  Common Questions
+                </div>
+                <h3>Working with FORZA</h3>
+                <p>Quick answers on how we scope engagements, collaborate across time zones, and structure delivery.</p>
+              </div>
+              <FaqAccordion />
             </div>
           </div>
         </section>
@@ -760,7 +771,7 @@ function BusinessShowcase() {
                   </button>
                 </div>
               ) : (
-                <form className="ent-form" onSubmit={handleFormSubmit}>
+                <form className="ent-form" onSubmit={handleFormSubmit} noValidate>
                   <div className="ent-form-row">
                     <div className="ent-field">
                       <label htmlFor="contact-name">Full Name</label>
@@ -772,8 +783,10 @@ function BusinessShowcase() {
                         placeholder="Jane Doe"
                         value={formState.name}
                         onChange={handleFieldChange}
+                        aria-invalid={Boolean(fieldErrors.name)}
                         required
                       />
+                      {fieldErrors.name && <span className="ent-field-error">{fieldErrors.name}</span>}
                     </div>
                     <div className="ent-field">
                       <label htmlFor="contact-email">Work Email</label>
@@ -785,9 +798,35 @@ function BusinessShowcase() {
                         placeholder="jane@company.com"
                         value={formState.email}
                         onChange={handleFieldChange}
+                        aria-invalid={Boolean(fieldErrors.email)}
                         required
                       />
+                      {fieldErrors.email && <span className="ent-field-error">{fieldErrors.email}</span>}
                     </div>
+                  </div>
+
+                  <div className="ent-field">
+                    <label htmlFor="contact-designation">Designation / Job Title</label>
+                    <input
+                      id="contact-designation"
+                      name="designation"
+                      type="text"
+                      list="designation-suggestions"
+                      autoComplete="organization-title"
+                      placeholder="e.g. CTO, CEO, IT Director, Project Manager"
+                      value={formState.designation}
+                      onChange={handleFieldChange}
+                      aria-invalid={Boolean(fieldErrors.designation)}
+                      required
+                    />
+                    <datalist id="designation-suggestions">
+                      {designationSuggestions.map((title) => (
+                        <option key={title} value={title} />
+                      ))}
+                    </datalist>
+                    {fieldErrors.designation && (
+                      <span className="ent-field-error">{fieldErrors.designation}</span>
+                    )}
                   </div>
 
                   <div className="ent-form-row">
@@ -847,8 +886,10 @@ function BusinessShowcase() {
                       placeholder="Tell us about your goals, current systems, or timeline..."
                       value={formState.message}
                       onChange={handleFieldChange}
+                      aria-invalid={Boolean(fieldErrors.message)}
                       required
                     />
+                    {fieldErrors.message && <span className="ent-field-error">{fieldErrors.message}</span>}
                   </div>
 
                   {submitError && (

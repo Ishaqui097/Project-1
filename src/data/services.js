@@ -420,3 +420,125 @@ export const insightsResources = [
     serviceSlug: 'quality-engineering-qa-automation',
   },
 ];
+
+export const architectureConnections = {
+  'ai-intelligent-automation': {
+    layer: 'Intelligence & Automation Layer',
+    role: 'Embeds agentic workflows, copilots, and orchestration directly into business operations.',
+    connectsWith: ['software-web-development', 'data-engineering-business-intelligence', 'cybersecurity-risk-management'],
+    integrationSummary:
+      'AI Automation integrates with custom software and business applications via APIs, draws governed context from Data Engineering pipelines, and operates within Cybersecurity guardrails.',
+  },
+  'software-web-development': {
+    layer: 'Core Application & Experience Layer',
+    role: 'Builds customer portals, SaaS products, internal tools, and integration APIs.',
+    connectsWith: ['ai-intelligent-automation', 'cloud-devops-engineering', 'quality-engineering-qa-automation'],
+    integrationSummary:
+      'Software Engineering connects with cloud infrastructure and external APIs, embeds AI capabilities into user workflows, and relies on Quality Engineering for release confidence.',
+  },
+  'data-engineering-business-intelligence': {
+    layer: 'Data & Decision Layer',
+    role: 'Transforms fragmented operational systems into governed pipelines and executive BI.',
+    connectsWith: ['ai-intelligent-automation', 'software-web-development', 'cloud-devops-engineering'],
+    integrationSummary:
+      'Data Engineering enables analytics, business intelligence, and clean retrieval foundations for AI—running on scalable Cloud & DevOps storage and compute.',
+  },
+  'cloud-devops-engineering': {
+    layer: 'Foundation & Delivery Layer',
+    role: 'Provides scalable cloud infrastructure, Infrastructure as Code, and automated CI/CD.',
+    connectsWith: ['software-web-development', 'cybersecurity-risk-management', 'quality-engineering-qa-automation'],
+    integrationSummary:
+      'Cloud & DevOps provides the resilient runtime and automated deployment pipelines for applications and data workloads, with security and QA gates built into every release.',
+  },
+  'cybersecurity-risk-management': {
+    layer: 'Cross-Cutting Security & Governance',
+    role: 'Protects applications, cloud environments, data pipelines, and workforce identities.',
+    connectsWith: ['cloud-devops-engineering', 'software-web-development', 'ai-intelligent-automation'],
+    integrationSummary:
+      'Cybersecurity provides zero-trust identity, hardening, and risk controls across applications, cloud infrastructure, data access, and AI workflows.',
+  },
+  'quality-engineering-qa-automation': {
+    layer: 'Cross-Cutting Quality & Reliability',
+    role: 'Validates functionality, API contracts, performance, and accessibility across releases.',
+    connectsWith: ['software-web-development', 'cloud-devops-engineering', 'ai-intelligent-automation'],
+    integrationSummary:
+      'Quality Engineering validates functionality, performance, and reliability across custom software, APIs, and automated CI/CD deployment pipelines.',
+  },
+};
+
+export const engagementScenarios = [
+  {
+    code: 'SCENARIO 01',
+    title: 'Modern SaaS & Digital Product Launch',
+    challenge:
+      'A growing technology company needs to launch a multi-tenant web platform quickly without accumulating technical debt or release instability.',
+    sequence:
+      'IT Consulting defines the target architecture and sprint roadmap; Software & Web Development builds the core platform; Cloud & DevOps automates CI/CD and environments; Quality Engineering and Cybersecurity validate every release.',
+    services: [
+      'software-web-development',
+      'cloud-devops-engineering',
+      'quality-engineering-qa-automation',
+      'cybersecurity-risk-management',
+    ],
+  },
+  {
+    code: 'SCENARIO 02',
+    title: 'Intelligent Workflow & AI Enablement',
+    challenge:
+      'An enterprise operations team wants to automate manual document processing and internal support using AI without compromising data governance.',
+    sequence:
+      'IT Consulting frames high-ROI use cases; Data Engineering structures clean, permissioned knowledge sources; AI & Intelligent Automation builds governed copilots; Software & Web Development integrates them into daily tools.',
+    services: [
+      'ai-intelligent-automation',
+      'data-engineering-business-intelligence',
+      'software-web-development',
+      'cybersecurity-risk-management',
+    ],
+  },
+  {
+    code: 'SCENARIO 03',
+    title: 'Cloud Modernization & Operational Resilience',
+    challenge:
+      'A mid-market business is constrained by legacy infrastructure, manual deployments, and fragmented reporting across regional teams.',
+    sequence:
+      'IT Consulting sequences workload migration waves; Cloud & DevOps establishes Infrastructure as Code and observability; Cybersecurity hardens identity and access; Data Engineering unifies executive BI.',
+    services: [
+      'cloud-devops-engineering',
+      'cybersecurity-risk-management',
+      'data-engineering-business-intelligence',
+      'quality-engineering-qa-automation',
+    ],
+  },
+];
+
+export const navLinks = [
+  { id: 'services', label: 'Services', href: '/#services', hasDropdown: true },
+  { id: 'industries', label: 'Industries', href: '/#industries' },
+  { id: 'why-forza', label: 'Why FORZA', href: '/#why-forza' },
+  { id: 'capabilities', label: 'Capabilities', href: '/#capabilities' },
+  { id: 'approach', label: 'Approach', href: '/#approach' },
+  { id: 'insights', label: 'Insights', href: '/#insights' },
+];
+
+export const faqs = [
+  {
+    question: 'How does FORZA structure engagements for international clients?',
+    answer:
+      'We collaborate across the United States, United Kingdom, Canada, and India using overlapping working windows, clear sprint rituals, and written architecture documentation so teams stay aligned regardless of time zone.',
+  },
+  {
+    question: 'Do we need to engage all six practices at once?',
+    answer:
+      'No. You can start with a single focused practice—such as Quality Engineering, Cloud & DevOps, or Software & Web Development—or combine multiple capabilities under our overarching IT Consulting framework.',
+  },
+  {
+    question: 'How does IT Consulting fit into engineering delivery?',
+    answer:
+      'Rather than acting as an isolated advisory layer, IT Consulting guides technical discovery, architecture boundaries, security baselines, and sequencing before and during implementation.',
+  },
+  {
+    question: 'What happens after we submit a consultation request?',
+    answer:
+      'Our consulting and engineering leads review your brief and schedule a 30-minute discovery call to understand your systems, priorities, and recommended engagement model.',
+  },
+];
