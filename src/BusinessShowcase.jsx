@@ -318,13 +318,13 @@ function BusinessShowcase() {
           </div>
         </section>
 
-        {/* 3. Company Positioning (Overarching IT Consulting) */}
+        {/* 3. Company Positioning & Mission / Vision */}
         <section className="ent-section ent-section-white" id="positioning" aria-labelledby="positioning-title">
-          <div className="ent-container ent-positioning-grid ent-reveal">
-            <div className="ent-positioning-copy">
+          <div className="ent-container ent-mv-layout ent-reveal">
+            <div className="ent-mv-positioning">
               <div className="ent-eyebrow">
                 <span className="ent-eyebrow-dot" />
-                Company Positioning
+                About FORZA
               </div>
               <h2 id="positioning-title">
                 Strategic IT consulting unified with hands-on engineering execution.
@@ -335,27 +335,47 @@ function BusinessShowcase() {
               <p>
                 Rather than treating IT consulting as an isolated advisory silo, we embed strategic architecture and business alignment directly into all six of our core engineering practices—ensuring every technical decision drives measurable operational value.
               </p>
-              <SpaLink className="ent-btn ent-btn-outline-light" href="/#contact">
-                Schedule a Discovery Call <ArrowIcon />
-              </SpaLink>
+              <div className="ent-mv-actions">
+                <SpaLink className="ent-btn ent-btn-primary" href="/#contact">
+                  Schedule a Discovery Call <ArrowIcon />
+                </SpaLink>
+              </div>
+              <div className="ent-mv-meta">
+                <span>USA · UK · Canada · India</span>
+                <span>Technology &amp; Business Advisory</span>
+              </div>
             </div>
 
-            <div className="ent-consulting-box">
-              <div className="ent-consulting-box-head">
-                <h3>Overarching IT Consulting Framework</h3>
-                <span className="ent-consulting-tag">Embedded Across All Services</span>
-              </div>
-              <div className="ent-consulting-list">
-                {consultingPillars.map((pillar) => (
-                  <div className="ent-consulting-item" key={pillar.index}>
-                    <div className="ent-consulting-num">{pillar.index}</div>
-                    <div>
-                      <h4>{pillar.title}</h4>
-                      <p>{pillar.detail}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <div className="ent-mv-editorial">
+              <article className="ent-mv-mission">
+                <div className="ent-mv-kicker">
+                  <span>01</span>
+                  <strong>OUR MISSION</strong>
+                  <i aria-hidden="true" />
+                </div>
+                <h3>&ldquo;Empowering Businesses Through Technology, Expertise &amp; Innovation.&rdquo;</h3>
+                <p>
+                  Our mission is to help businesses navigate complexity and achieve sustainable growth by bringing together intelligent technology, professional expertise, and practical business solutions.
+                </p>
+                <p>
+                  Through software engineering, AI-driven innovation, financial and business consulting, accounting, taxation, and compliance support, we aim to simplify operations, strengthen business foundations, and create meaningful value for our clients.
+                </p>
+              </article>
+
+              <article className="ent-mv-vision">
+                <div className="ent-mv-kicker ent-mv-kicker-dark">
+                  <span>02</span>
+                  <strong>OUR VISION</strong>
+                  <i aria-hidden="true" />
+                </div>
+                <h3>&ldquo;To Become a Trusted Partner in Business &amp; Technological Progress.&rdquo;</h3>
+                <p>
+                  Our vision is to build a globally recognized consulting brand that brings technology, financial expertise, and business knowledge together to help organizations grow with confidence.
+                </p>
+                <p>
+                  We aspire to create lasting partnerships, deliver dependable solutions, and empower businesses of every size to adapt, innovate, and succeed in an evolving global economy.
+                </p>
+              </article>
             </div>
           </div>
         </section>
