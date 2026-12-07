@@ -123,6 +123,7 @@ export function EnterpriseHeader() {
   const closeTimerRef = useRef(null);
 
   const isServiceRoute =
+    pathname.startsWith('/technology-services') ||
     pathname.startsWith('/services') ||
     pathname.startsWith('/service-architecture') ||
     pathname.startsWith('/business-professional-services');
@@ -287,7 +288,7 @@ export function EnterpriseHeader() {
 
                   {servicesDropdownOpen && (
                     <div
-                      className="ent-nav-dropdown ent-nav-dropdown-wide"
+                      className="ent-nav-dropdown ent-nav-dropdown-divisions"
                       role="menu"
                       onMouseEnter={() => {
                         if (canHoverDesktop()) openDropdown();
@@ -296,69 +297,37 @@ export function EnterpriseHeader() {
                         if (canHoverDesktop()) scheduleCloseDropdown();
                       }}
                     >
-                      <div className="ent-dropdown-divisions">
-                        <div className="ent-dropdown-col">
-                          <div className="ent-dropdown-col-head">
-                            <span>Division 01</span>
-                            <strong>Technology &amp; IT Services</strong>
-                          </div>
-                          <div className="ent-dropdown-list">
-                            {coreServices.map((service) => (
-                              <SpaLink
-                                key={service.slug}
-                                href={`/services/${service.slug}`}
-                                role="menuitem"
-                                className="ent-dropdown-item"
-                                onClick={closeAll}
-                              >
-                                <span className="ent-dropdown-icon">
-                                  <ServiceIcon type={service.icon} />
-                                </span>
-                                <span>
-                                  <strong>{service.name}</strong>
-                                  <small>{service.shortName}</small>
-                                </span>
-                              </SpaLink>
-                            ))}
-                          </div>
-                          <div className="ent-dropdown-footer">
-                            <SpaLink href="/services" onClick={closeAll}>
-                              View Service Architecture <ArrowIcon />
-                            </SpaLink>
-                          </div>
-                        </div>
+                      <SpaLink
+                        href="/technology-services"
+                        role="menuitem"
+                        className="ent-division-option"
+                        onClick={closeAll}
+                      >
+                        <span className="ent-dropdown-icon">
+                          <ServiceIcon type="code" />
+                        </span>
+                        <span className="ent-division-option-body">
+                          <strong>Technology &amp; IT Services</strong>
+                          <span>AI, Software, Cloud, Cybersecurity, QA &amp; Data</span>
+                        </span>
+                        <ArrowIcon />
+                      </SpaLink>
 
-                        <div className="ent-dropdown-col ent-dropdown-col-biz">
-                          <div className="ent-dropdown-col-head">
-                            <span className="ent-biz-label">Division 02</span>
-                            <strong>Business &amp; Professional Services</strong>
-                          </div>
-                          <div className="ent-dropdown-list">
-                            {businessServices.map((service) => (
-                              <SpaLink
-                                key={service.slug}
-                                href={`/business-professional-services/${service.slug}`}
-                                role="menuitem"
-                                className="ent-dropdown-item"
-                                onClick={closeAll}
-                              >
-                                <span className="ent-dropdown-icon ent-dropdown-icon-biz">
-                                  <ServiceIcon type={service.icon} />
-                                </span>
-                                <span>
-                                  <strong>{service.name}</strong>
-                                  <small>{service.shortName}</small>
-                                </span>
-                              </SpaLink>
-                            ))}
-                          </div>
-                          <div className="ent-dropdown-footer">
-                            <SpaLink href="/business-professional-services" onClick={closeAll}>
-                              Explore Business &amp; Professional Services <ArrowIcon />
-                            </SpaLink>
-                          </div>
-                        </div>
-                      </div>
+                      <SpaLink
+                        href="/business-professional-services"
+                        role="menuitem"
+                        className="ent-division-option"
+                        onClick={closeAll}
+                      >
+                        <span className="ent-dropdown-icon ent-dropdown-icon-biz">
+                          <ServiceIcon type="corporate" />
+                        </span>
+                        <span className="ent-division-option-body">
+                          <strong>Business &amp; Professional Services</strong>
+                          <span>Taxation, Accounting, Incorporation, GST &amp; Compliance</span>
+                        </span>
+                        <ArrowIcon />
+                      </SpaLink>
                     </div>
                   )}
                 </div>
@@ -429,7 +398,7 @@ export function EnterpriseFooter() {
             <ul>
               {coreServices.map((service) => (
                 <li key={service.slug}>
-                  <SpaLink href={`/services/${service.slug}`}>{service.name}</SpaLink>
+                  <SpaLink href={`/technology-services/${service.slug}`}>{service.name}</SpaLink>
                 </li>
               ))}
             </ul>
@@ -449,12 +418,12 @@ export function EnterpriseFooter() {
           <div className="ent-footer-col">
             <h4>Company</h4>
             <ul>
-              <li><SpaLink href="/#positioning">IT Consulting</SpaLink></li>
-              <li><SpaLink href="/services">Service Architecture</SpaLink></li>
+              <li><SpaLink href="/#positioning">About Us</SpaLink></li>
+              <li><SpaLink href="/technology-services">Technology Division</SpaLink></li>
               <li><SpaLink href="/business-professional-services">Business Division</SpaLink></li>
+              <li><SpaLink href="/services">Service Architecture</SpaLink></li>
               <li><SpaLink href="/#industries">Industries We Serve</SpaLink></li>
               <li><SpaLink href="/#approach">Delivery Approach</SpaLink></li>
-              <li><SpaLink href="/#insights">Insights &amp; Resources</SpaLink></li>
             </ul>
           </div>
 

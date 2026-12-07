@@ -437,7 +437,7 @@ function BusinessShowcase() {
               <div>
                 <div className="ent-biz-eyebrow-light">
                   <span className="ent-eyebrow-dot" />
-                  Division 02 · Business &amp; Professional Services
+                  Business &amp; Professional Services
                 </div>
                 <h2 id="biz-services-title">Financial, regulatory, and<br />corporate advisory.</h2>
               </div>

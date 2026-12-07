@@ -26,7 +26,7 @@ export function BusinessServicesLanding() {
 
             <div className="ent-biz-eyebrow">
               <span className="ent-eyebrow-dot" />
-              Division 02 · Business &amp; Professional Services
+              Business &amp; Professional Services
             </div>
             <h1 id="biz-hero-title">
               Financial clarity, corporate structuring,

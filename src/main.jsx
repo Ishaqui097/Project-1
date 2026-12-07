@@ -13,6 +13,7 @@ import { RouterProvider, SpaLink, useRouter } from './router.jsx';
 import './enterprise.css';
 
 const ServiceArchitecturePage = lazy(() => import('./ServiceArchitecture.jsx'));
+const TechnologyServicesPage = lazy(() => import('./TechnologyServicesPage.jsx'));
 const BusinessServicesLanding = lazy(() =>
   import('./BusinessServicesPages.jsx').then((mod) => ({ default: mod.BusinessServicesLanding }))
 );
@@ -56,11 +57,11 @@ function ServiceDetail({ service }) {
           <div className="ent-hero-grid-bg" aria-hidden="true" />
           <div className="ent-hero-glow" aria-hidden="true" />
           <div className="ent-container" style={{ position: 'relative', zIndex: 2 }}>
-            <SpaLink className="ent-back-link" href="/#services">
+            <SpaLink className="ent-back-link" href="/technology-services">
               <span className="ent-back-arrow">
                 <ArrowIcon />
               </span>
-              All Core Services
+              Back to Technology &amp; IT Services
             </SpaLink>
             <div className="ent-eyebrow ent-eyebrow-dark">
               <span className="ent-eyebrow-dot" />
@@ -84,7 +85,7 @@ function ServiceDetail({ service }) {
               {service.summary}
             </p>
             <div className="ent-hero-actions">
-              <SpaLink className="ent-btn ent-btn-primary" href="/#contact">
+              <SpaLink className="ent-btn ent-btn-primary" href={`/#contact?service=${encodeURIComponent(service.name)}`}>
                 Discuss Your Project <ArrowIcon />
               </SpaLink>
               <SpaLink className="ent-btn ent-btn-secondary" href="/services">
@@ -212,7 +213,7 @@ function ServiceDetail({ service }) {
 
             <div className="ent-services-grid">
               {related.map((item) => (
-                <SpaLink className="ent-service-card" href={`/services/${item.slug}`} key={item.slug}>
+                <SpaLink className="ent-service-card" href={`/technology-services/${item.slug}`} key={item.slug}>
                   <div className="ent-service-top">
                     <div className="ent-service-icon-wrap">
                       <ServiceIcon type={item.icon} />
@@ -244,6 +245,11 @@ function AppRoutes() {
     pathname === '/business-professional-services/'
   ) {
     content = <BusinessServicesLanding />;
+  } else if (
+    pathname === '/technology-services' ||
+    pathname === '/technology-services/'
+  ) {
+    content = <TechnologyServicesPage />;
   } else {
     const bizMatch = pathname.match(/^\/business-professional-services\/([^/]+)\/?$/);
     if (bizMatch) {
@@ -256,9 +262,9 @@ function AppRoutes() {
     ) {
       content = <ServiceArchitecturePage />;
     } else {
-      const serviceMatch = pathname.match(/^\/services\/([^/]+)\/?$/);
-      if (serviceMatch) {
-        content = <ServiceDetail service={findCoreService(serviceMatch[1])} />;
+      const techMatch = pathname.match(/^\/(?:technology-services|services)\/([^/]+)\/?$/);
+      if (techMatch) {
+        content = <ServiceDetail service={findCoreService(techMatch[1])} />;
       } else if (pathname !== '/' && pathname !== '/index.html') {
         content = <ServiceDetail service={null} />;
       } else {
