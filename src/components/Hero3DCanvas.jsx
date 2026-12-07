@@ -1,6 +1,42 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
+function createWireframeShell(radius, ringCount, segments, colorHex, opacity) {
+  const shellGroup = new THREE.Group();
+  const material = new THREE.LineBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity,
+  });
+
+  // Parametric latitude/meridian contour lines for sweeping architectural wave look
+  for (let i = 0; i < ringCount; i += 1) {
+    const t = (i / (ringCount - 1)) * Math.PI - Math.PI / 2;
+    const ringRadius = Math.cos(t) * radius;
+    const y = Math.sin(t) * radius;
+    if (ringRadius < 0.05) continue;
+
+    const points = [];
+    for (let j = 0; j <= segments; j += 1) {
+      const theta = (j / segments) * Math.PI * 2;
+      const wave = Math.sin(theta * 3 + t * 2) * 0.08;
+      points.push(
+        new THREE.Vector3(
+          Math.cos(theta) * (ringRadius + wave),
+          y,
+          Math.sin(theta) * (ringRadius + wave)
+        )
+      );
+    }
+
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const line = new THREE.Line(geometry, material);
+    shellGroup.add(line);
+  }
+
+  return { shellGroup, material };
+}
+
 export default function Hero3DCanvas() {
   const containerRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -27,73 +63,49 @@ export default function Hero3DCanvas() {
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.z = 6.2;
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0, 0, 7.6);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
 
-    // Outer architectural wireframe lattice
-    const outerGeo = new THREE.IcosahedronGeometry(2.15, 2);
-    const outerWire = new THREE.WireframeGeometry(outerGeo);
-    const outerMat = new THREE.LineBasicMaterial({
-      color: 0x3b82f6,
-      transparent: true,
-      opacity: 0.14,
-    });
-    const outerMesh = new THREE.LineSegments(outerWire, outerMat);
-    group.add(outerMesh);
+    // Primary sweeping amber wireframe shell
+    const primary = createWireframeShell(2.65, 34, 96, 0xf59e0b, 0.48);
+    primary.shellGroup.position.set(0.35, 0.15, 0);
+    primary.shellGroup.rotation.set(0.45, 0.25, -0.35);
+    rootGroup.add(primary.shellGroup);
 
-    // Inner precision engineering core
-    const innerGeo = new THREE.IcosahedronGeometry(1.32, 1);
-    const innerWire = new THREE.WireframeGeometry(innerGeo);
-    const innerMat = new THREE.LineBasicMaterial({
-      color: 0x60a5fa,
-      transparent: true,
-      opacity: 0.28,
-    });
-    const innerMesh = new THREE.LineSegments(innerWire, innerMat);
-    group.add(innerMesh);
+    // Secondary intersecting deep-amber contour shell
+    const secondary = createWireframeShell(2.05, 26, 84, 0xd97706, 0.34);
+    secondary.shellGroup.position.set(1.65, -0.85, -0.6);
+    secondary.shellGroup.rotation.set(-0.55, 0.4, 0.45);
+    rootGroup.add(secondary.shellGroup);
 
-    // Network nodes at outer vertices
-    const nodePositions = outerGeo.attributes.position.array;
-    const pointsGeo = new THREE.BufferGeometry();
-    pointsGeo.setAttribute('position', new THREE.Float32BufferAttribute(nodePositions, 3));
-    const pointsMat = new THREE.PointsMaterial({
-      color: 0x93c5fd,
-      size: 0.045,
+    // Subtle warm amber particle dust
+    const particleCount = 140;
+    const particlePositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i += 1) {
+      const r = 1.6 + Math.random() * 2.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      particlePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta) + 0.5;
+      particlePositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      particlePositions[i * 3 + 2] = r * Math.cos(phi);
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xfbbf24,
+      size: 0.032,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.45,
     });
-    const points = new THREE.Points(pointsGeo, pointsMat);
-    group.add(points);
-
-    // Subtle precision rings
-    const ringGeoA = new THREE.TorusGeometry(2.55, 0.008, 8, 96);
-    const ringMatA = new THREE.MeshBasicMaterial({
-      color: 0x2563eb,
-      transparent: true,
-      opacity: 0.24,
-    });
-    const ringA = new THREE.Mesh(ringGeoA, ringMatA);
-    ringA.rotation.x = Math.PI * 0.38;
-    ringA.rotation.y = Math.PI * 0.14;
-    group.add(ringA);
-
-    const ringGeoB = new THREE.TorusGeometry(1.85, 0.006, 8, 80);
-    const ringMatB = new THREE.MeshBasicMaterial({
-      color: 0x60a5fa,
-      transparent: true,
-      opacity: 0.2,
-    });
-    const ringB = new THREE.Mesh(ringGeoB, ringMatB);
-    ringB.rotation.x = -Math.PI * 0.28;
-    ringB.rotation.y = -Math.PI * 0.22;
-    group.add(ringB);
+    const particles = new THREE.Points(particleGeo, particleMat);
+    rootGroup.add(particles);
 
     const updateSize = () => {
       const width = container.clientWidth || 1;
@@ -112,8 +124,8 @@ export default function Hero3DCanvas() {
     const onPointerMove = (event) => {
       const nx = (event.clientX / window.innerWidth) * 2 - 1;
       const ny = (event.clientY / window.innerHeight) * 2 - 1;
-      targetRotY = nx * 0.22;
-      targetRotX = ny * 0.14;
+      targetRotY = nx * 0.16;
+      targetRotX = ny * 0.1;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -133,20 +145,17 @@ export default function Hero3DCanvas() {
       frameId = window.requestAnimationFrame(animate);
       if (!isVisible || document.hidden) return;
 
-      const elapsed = clock.getElapsedTime();
-      group.rotation.y += (targetRotY - group.rotation.y) * 0.04;
-      group.rotation.x += (targetRotX - group.rotation.x) * 0.04;
+      const t = clock.getElapsedTime();
+      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.035;
+      rootGroup.rotation.x += (targetRotX - rootGroup.rotation.x) * 0.035;
 
-      outerMesh.rotation.y = elapsed * 0.06;
-      outerMesh.rotation.x = elapsed * 0.03;
-      points.rotation.y = elapsed * 0.06;
-      points.rotation.x = elapsed * 0.03;
+      primary.shellGroup.rotation.y = 0.25 + t * 0.045;
+      primary.shellGroup.rotation.z = -0.35 + Math.sin(t * 0.18) * 0.06;
 
-      innerMesh.rotation.y = -elapsed * 0.09;
-      innerMesh.rotation.z = elapsed * 0.04;
+      secondary.shellGroup.rotation.y = 0.4 - t * 0.038;
+      secondary.shellGroup.rotation.x = -0.55 + Math.cos(t * 0.15) * 0.05;
 
-      ringA.rotation.z = elapsed * 0.05;
-      ringB.rotation.z = -elapsed * 0.07;
+      particles.rotation.y = t * 0.02;
 
       renderer.render(scene, camera);
     };
@@ -159,18 +168,18 @@ export default function Hero3DCanvas() {
       intersectionObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
 
-      outerGeo.dispose();
-      outerWire.dispose();
-      outerMat.dispose();
-      innerGeo.dispose();
-      innerWire.dispose();
-      innerMat.dispose();
-      pointsGeo.dispose();
-      pointsMat.dispose();
-      ringGeoA.dispose();
-      ringMatA.dispose();
-      ringGeoB.dispose();
-      ringMatB.dispose();
+      primary.shellGroup.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+      });
+      primary.material.dispose();
+
+      secondary.shellGroup.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+      });
+      secondary.material.dispose();
+
+      particleGeo.dispose();
+      particleMat.dispose();
       renderer.dispose();
 
       if (renderer.domElement.parentNode === container) {

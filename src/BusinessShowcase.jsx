@@ -20,7 +20,8 @@ import {
   deliveryApproach,
   insightsResources,
 } from './data/services.js';
-import { SpaLink } from './router.jsx';
+import { businessServices } from './data/businessServices.js';
+import { SpaLink, useRouter } from './router.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,7 +44,7 @@ const designationSuggestions = [
 ];
 
 function BusinessShowcase() {
-  const [heroServiceSlug, setHeroServiceSlug] = useState(coreServices[0].slug);
+  const { search } = useRouter();
   const [activeTechCategory, setActiveTechCategory] = useState('All');
   const [activeStep, setActiveStep] = useState(0);
   const [formState, setFormState] = useState({
@@ -59,6 +60,15 @@ function BusinessShowcase() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    if (!search) return;
+    const params = new URLSearchParams(search);
+    const requestedService = params.get('service');
+    if (requestedService) {
+      setFormState((prev) => ({ ...prev, service: requestedService }));
+    }
+  }, [search]);
 
   useEffect(() => {
     const root = document.querySelector('.ent-site');
@@ -189,6 +199,12 @@ function BusinessShowcase() {
     return Object.keys(errors).length === 0;
   }
 
+  const selectedDivision = businessServices.some((item) => item.name === formState.service)
+    ? 'Business & Professional Services'
+    : formState.service === 'Multi-Division Advisory (IT + Business)'
+    ? 'Technology & Business Advisory'
+    : 'Technology & IT Services';
+
   async function handleFormSubmit(event) {
     event.preventDefault();
     if (!validateForm()) return;
@@ -209,13 +225,14 @@ function BusinessShowcase() {
         signal: controller.signal,
         body: JSON.stringify({
           access_key: 'bd67e41e-b463-4abd-90a3-bf3f7c387364',
-          subject: `FORZA Consultation Request: ${formState.service} (${formState.name} - ${formState.designation.trim()})`,
+          subject: `FORZA Consultation Request [${selectedDivision}]: ${formState.service} (${formState.name} - ${formState.designation.trim()})`,
           from_name: 'FORZA Website Consultation Form',
           name: formState.name.trim(),
           email: formState.email.trim(),
           designation: formState.designation.trim(),
           company: formState.company.trim() || 'Not provided',
           region: formState.region,
+          division: selectedDivision,
           service: formState.service,
           message: formState.message.trim(),
         }),
@@ -243,13 +260,11 @@ function BusinessShowcase() {
   }
 
   const mailtoHref = `mailto:syedishaqui097@gmail.com?subject=${encodeURIComponent(
-    `FORZA Consultation Request: ${formState.service}`
+    `FORZA Consultation Request [${selectedDivision}]: ${formState.service}`
   )}&body=${encodeURIComponent(
-    `Name: ${formState.name}\nWork Email: ${formState.email}\nDesignation / Job Title: ${formState.designation}\nCompany: ${formState.company || 'Not provided'}\nRegion: ${formState.region}\nService: ${formState.service}\n\nProject Brief:\n${formState.message}`
+    `Name: ${formState.name}\nWork Email: ${formState.email}\nDesignation / Job Title: ${formState.designation}\nCompany: ${formState.company || 'Not provided'}\nRegion: ${formState.region}\nDivision: ${selectedDivision}\nService: ${formState.service}\n\nProject Brief:\n${formState.message}`
   )}`;
 
-  const activeHeroService =
-    coreServices.find((item) => item.slug === heroServiceSlug) || coreServices[0];
   const visibleTechGroups =
     activeTechCategory === 'All'
       ? techCapabilities
@@ -268,18 +283,18 @@ function BusinessShowcase() {
           <Suspense fallback={null}>
             <Hero3DCanvas />
           </Suspense>
-          <div className="ent-container ent-hero-layout">
+          <div className="ent-container ent-hero-layout ent-hero-minimal">
             <div className="ent-hero-copy">
               <div className="ent-eyebrow ent-eyebrow-dark ent-hero-animate">
                 <span className="ent-eyebrow-dot" />
-                International IT Services &amp; Consulting
+                International Technology &amp; Business Consulting
               </div>
               <h1 id="hero-title" className="ent-hero-animate">
-                Engineering Intelligent Solutions.
+                Engineering Intelligent Technology.
                 <span>Accelerating Business Growth.</span>
               </h1>
               <p className="ent-hero-lede ent-hero-animate">
-                FORZA helps businesses build, modernize, and scale through intelligent automation, software engineering, cloud solutions, cybersecurity, and quality-driven technology services.
+                We help ambitious businesses build, modernize, secure, and scale through intelligent technology and professional business solutions.
               </p>
               <div className="ent-hero-actions ent-hero-animate">
                 <SpaLink className="ent-btn ent-btn-primary" href="/#contact">
@@ -298,55 +313,6 @@ function BusinessShowcase() {
                 <span>Canada</span>
                 <span>·</span>
                 <span>India</span>
-              </div>
-            </div>
-
-            <div className="ent-hero-visual ent-hero-animate" aria-label="FORZA Interactive Architecture Preview">
-              <div className="ent-arch-card">
-                <div className="ent-arch-header">
-                  <span>FORZA Delivery Architecture</span>
-                  <span className="ent-arch-badge">Consulting-Led</span>
-                </div>
-
-                <div className="ent-arch-layer">
-                  <div className="ent-arch-layer-label">Overarching Capability</div>
-                  <h3>IT Strategy &amp; Technology Consulting</h3>
-                  <p>Architecture alignment, modernization roadmaps, and technical governance across every engagement.</p>
-                </div>
-
-                <div className="ent-arch-pillars" role="tablist" aria-label="Preview core practices">
-                  {coreServices.map((service) => {
-                    const isSelected = service.slug === heroServiceSlug;
-                    return (
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={isSelected}
-                        className={`ent-arch-pillar ${isSelected ? 'is-active' : ''}`}
-                        key={service.slug}
-                        onClick={() => setHeroServiceSlug(service.slug)}
-                      >
-                        <i aria-hidden="true" />
-                        <span>{service.shortName}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="ent-arch-preview" key={activeHeroService.slug}>
-                  <div className="ent-arch-preview-head">
-                    <strong>{activeHeroService.name}</strong>
-                    <SpaLink href={`/services/${activeHeroService.slug}`}>
-                      Explore <ArrowIcon diagonal />
-                    </SpaLink>
-                  </div>
-                  <p>{activeHeroService.summary}</p>
-                </div>
-
-                <div className="ent-arch-footer">
-                  <span>Execution Standard</span>
-                  <span>Security · Quality · Scalability</span>
-                </div>
               </div>
             </div>
           </div>
@@ -439,6 +405,55 @@ function BusinessShowcase() {
               </p>
               <SpaLink className="ent-btn ent-btn-outline-light" href="/services">
                 View Service Architecture <ArrowIcon />
+              </SpaLink>
+            </div>
+          </div>
+        </section>
+
+        {/* 4B. Business & Professional Services Division */}
+        <section className="ent-section ent-biz-section" id="business-services" aria-labelledby="biz-services-title">
+          <div className="ent-container">
+            <div className="ent-section-head ent-reveal">
+              <div>
+                <div className="ent-biz-eyebrow-light">
+                  <span className="ent-eyebrow-dot" />
+                  Division 02 · Business &amp; Professional Services
+                </div>
+                <h2 id="biz-services-title">Financial, regulatory, and<br />corporate advisory.</h2>
+              </div>
+              <p>
+                Separate from our IT engineering division, FORZA supports founders and finance leaders with accounting, tax coordination, incorporation, and compliance—with regulated statutory work delivered through authorized professionals.
+              </p>
+            </div>
+
+            <div className="ent-services-grid ent-reveal">
+              {businessServices.map((service) => (
+                <SpaLink
+                  className="ent-service-card ent-biz-card"
+                  href={`/business-professional-services/${service.slug}`}
+                  key={service.slug}
+                >
+                  <div className="ent-service-top">
+                    <div className="ent-service-icon-wrap ent-biz-icon-wrap">
+                      <ServiceIcon type={service.icon} />
+                    </div>
+                    <span className="ent-service-num">{service.id}</span>
+                  </div>
+                  <h3>{service.name}</h3>
+                  <p>{service.summary}</p>
+                  <span className="ent-service-link ent-biz-link">
+                    Explore practice <ArrowIcon diagonal />
+                  </span>
+                </SpaLink>
+              ))}
+            </div>
+
+            <div className="ent-services-footer ent-biz-footer-bar ent-reveal">
+              <p>
+                <strong>Looking for accounting, tax, or corporate compliance support?</strong> Regulated filings and audits are coordinated through appropriately qualified and authorized practitioners.
+              </p>
+              <SpaLink className="ent-btn ent-btn-biz" href="/business-professional-services">
+                Explore Business &amp; Professional Services <ArrowIcon />
               </SpaLink>
             </div>
           </div>
@@ -867,14 +882,28 @@ function BusinessShowcase() {
                       value={formState.service}
                       onChange={handleFieldChange}
                     >
-                      {coreServices.map((service) => (
-                        <option key={service.slug} value={service.name}>
-                          {service.name}
+                      <optgroup label="Technology &amp; IT Services">
+                        {coreServices.map((service) => (
+                          <option key={service.slug} value={service.name}>
+                            {service.name}
+                          </option>
+                        ))}
+                        <option value="IT Consulting & Architecture Advisory">
+                          IT Consulting &amp; Architecture Advisory
                         </option>
-                      ))}
-                      <option value="IT Consulting & Architecture Advisory">
-                        IT Consulting &amp; Architecture Advisory
-                      </option>
+                      </optgroup>
+                      <optgroup label="Business &amp; Professional Services">
+                        {businessServices.map((service) => (
+                          <option key={service.slug} value={service.name}>
+                            {service.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Combined Advisory">
+                        <option value="Multi-Division Advisory (IT + Business)">
+                          Multi-Division Advisory (IT + Business)
+                        </option>
+                      </optgroup>
                     </select>
                   </div>
 

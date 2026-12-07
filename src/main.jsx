@@ -8,10 +8,17 @@ import {
   ServiceIcon,
 } from './components/EnterpriseUI.jsx';
 import { coreServices, findCoreService } from './data/services.js';
+import { findBusinessService } from './data/businessServices.js';
 import { RouterProvider, SpaLink, useRouter } from './router.jsx';
 import './enterprise.css';
 
 const ServiceArchitecturePage = lazy(() => import('./ServiceArchitecture.jsx'));
+const BusinessServicesLanding = lazy(() =>
+  import('./BusinessServicesPages.jsx').then((mod) => ({ default: mod.BusinessServicesLanding }))
+);
+const BusinessServiceDetail = lazy(() =>
+  import('./BusinessServicesPages.jsx').then((mod) => ({ default: mod.BusinessServiceDetail }))
+);
 
 function ServiceDetail({ service }) {
   if (!service) {
@@ -233,20 +240,30 @@ function AppRoutes() {
 
   let content;
   if (
-    pathname === '/services' ||
-    pathname === '/services/' ||
-    pathname === '/service-architecture' ||
-    pathname === '/service-architecture/'
+    pathname === '/business-professional-services' ||
+    pathname === '/business-professional-services/'
   ) {
-    content = <ServiceArchitecturePage />;
+    content = <BusinessServicesLanding />;
   } else {
-    const serviceMatch = pathname.match(/^\/services\/([^/]+)\/?$/);
-    if (serviceMatch) {
-      content = <ServiceDetail service={findCoreService(serviceMatch[1])} />;
-    } else if (pathname !== '/' && pathname !== '/index.html') {
-      content = <ServiceDetail service={null} />;
+    const bizMatch = pathname.match(/^\/business-professional-services\/([^/]+)\/?$/);
+    if (bizMatch) {
+      content = <BusinessServiceDetail service={findBusinessService(bizMatch[1])} />;
+    } else if (
+      pathname === '/services' ||
+      pathname === '/services/' ||
+      pathname === '/service-architecture' ||
+      pathname === '/service-architecture/'
+    ) {
+      content = <ServiceArchitecturePage />;
     } else {
-      content = <BusinessShowcase />;
+      const serviceMatch = pathname.match(/^\/services\/([^/]+)\/?$/);
+      if (serviceMatch) {
+        content = <ServiceDetail service={findCoreService(serviceMatch[1])} />;
+      } else if (pathname !== '/' && pathname !== '/index.html') {
+        content = <ServiceDetail service={null} />;
+      } else {
+        content = <BusinessShowcase />;
+      }
     }
   }
 

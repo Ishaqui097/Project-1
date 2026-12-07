@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 const RouterContext = createContext({
   pathname: '/',
   hash: '',
+  search: '',
   navigate: () => {},
 });
 
@@ -99,6 +100,7 @@ export function RouterProvider({ children }) {
   const [locationState, setLocationState] = useState(() => ({
     pathname: window.location.pathname || '/',
     hash: window.location.hash || '',
+    search: window.location.search || '',
   }));
   const pendingHashRef = useRef('');
 
@@ -107,11 +109,12 @@ export function RouterProvider({ children }) {
       cancelActiveScroll();
       const nextPath = window.location.pathname || '/';
       const nextHash = window.location.hash || '';
+      const nextSearch = window.location.search || '';
       pendingHashRef.current = nextHash;
       if (!nextHash || nextHash === '#top') {
         window.scrollTo(0, 0);
       }
-      setLocationState({ pathname: nextPath, hash: nextHash });
+      setLocationState({ pathname: nextPath, hash: nextHash, search: nextSearch });
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -153,12 +156,13 @@ export function RouterProvider({ children }) {
     const url = new URL(to, window.location.origin);
     const nextPath = url.pathname || '/';
     const nextHash = url.hash || '';
+    const nextSearch = url.search || '';
     const samePath = nextPath === window.location.pathname;
 
     if (samePath) {
-      if (nextHash !== window.location.hash) {
-        window.history.pushState({}, '', `${nextPath}${nextHash}`);
-        setLocationState((prev) => ({ ...prev, hash: nextHash }));
+      if (nextHash !== window.location.hash || nextSearch !== window.location.search) {
+        window.history.pushState({}, '', `${nextPath}${nextSearch}${nextHash}`);
+        setLocationState((prev) => ({ ...prev, hash: nextHash, search: nextSearch }));
       }
       scrollToHashElement(nextHash, false);
       return;
@@ -168,9 +172,9 @@ export function RouterProvider({ children }) {
     // and let the new route render cleanly at y=0 without showing previous-page scroll.
     cancelActiveScroll();
     pendingHashRef.current = nextHash;
-    window.history.pushState({}, '', `${nextPath}${nextHash}`);
+    window.history.pushState({}, '', `${nextPath}${nextSearch}${nextHash}`);
     window.scrollTo(0, 0);
-    setLocationState({ pathname: nextPath, hash: nextHash });
+    setLocationState({ pathname: nextPath, hash: nextHash, search: nextSearch });
   }, []);
 
   return (

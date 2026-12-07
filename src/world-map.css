@@ -3,9 +3,9 @@
   overflow: hidden;
   margin: 0 0 28px;
   padding: 32px 28px 24px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(15, 32, 58, 0.72), rgba(8, 20, 38, 0.88));
+  background: linear-gradient(135deg, #111113, #0a0b0d);
 }
 
 .world-map-heading {
@@ -20,7 +20,7 @@
 
 .world-map-kicker {
   display: block;
-  color: #60a5fa;
+  color: #f59e0b;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -38,14 +38,14 @@
 }
 
 .world-map-heading h2 em {
-  color: #60a5fa;
+  color: #f59e0b;
   font-style: normal;
 }
 
 .world-map-heading p {
   max-width: 300px;
   margin: 0;
-  color: #cbd5e1;
+  color: #a3a3a3;
   font-size: 13px;
   line-height: 1.55;
 }
@@ -61,12 +61,12 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: hue-rotate(135deg) saturate(0.85) brightness(1.05);
+  filter: sepia(0.35) hue-rotate(-14deg) saturate(1.1) brightness(0.96);
 }
 
 .world-map-credit {
   margin-top: 6px;
-  color: #64748b;
+  color: #737373;
   font-size: 11px;
   text-align: right;
 }
@@ -86,16 +86,16 @@
   gap: 10px;
   min-height: 38px;
   padding: 8px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
-  background: rgba(8, 20, 38, 0.65);
-  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.03);
+  color: #e5e5e5;
   font-size: 13px;
   font-weight: 500;
 }
 
 .world-map-legend li span {
-  color: #60a5fa;
+  color: #f59e0b;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;

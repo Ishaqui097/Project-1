@@ -512,12 +512,12 @@ export const engagementScenarios = [
 ];
 
 export const navLinks = [
+  { id: 'positioning', label: 'About Us', href: '/#positioning' },
   { id: 'services', label: 'Services', href: '/#services', hasDropdown: true },
   { id: 'industries', label: 'Industries', href: '/#industries' },
-  { id: 'why-forza', label: 'Why FORZA', href: '/#why-forza' },
-  { id: 'capabilities', label: 'Capabilities', href: '/#capabilities' },
-  { id: 'approach', label: 'Approach', href: '/#approach' },
+  { id: 'approach', label: 'Our Approach', href: '/#approach' },
   { id: 'insights', label: 'Insights', href: '/#insights' },
+  { id: 'contact', label: 'Contact Us', href: '/#contact' },
 ];
 
 export const faqs = [
